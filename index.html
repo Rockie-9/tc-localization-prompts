@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>繁體中文在地化 v4.0 · 提示詞套件</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf9f7; --bg-card: #ffffff; --bg-raised: #f4f2ee; --bg-hover: #eeeae3;
+  --border: #e8e4de; --border-dim: #ebe8e2;
+  --text: #1a1814; --text-mid: #3d3a35; --text-dim: #6b6760; --text-ghost: #a8a49e;
+  --accent: #2c4a7c; --accent-dim: rgba(44,74,124,0.08);
+  --entc: #b06a20; --entc-dim: rgba(176,106,32,0.07); --entc-border: rgba(176,106,32,0.35);
+  --tcen: #1a7a5c; --tcen-dim: rgba(26,122,92,0.07); --tcen-border: rgba(26,122,92,0.35);
+  --bi: #6b4a9a; --bi-dim: rgba(107,74,154,0.07); --bi-border: rgba(107,74,154,0.35);
+  --ok: #2c7a4a;
+  --code-bg: #1a1814; --code-border: #2a2824; --code-text: #d4d0ca;
+  --display: 'DM Serif Display', 'Noto Serif TC', Georgia, serif;
+  --body: 'DM Sans', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ── Noise overlay ── */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-repeat: repeat; opacity: 0.3;
+}
+
+/* ── Topbar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(250,249,247,0.9); backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  height: 52px; display: flex; align-items: center; padding: 0 24px; gap: 0;
+  transition: box-shadow 0.3s;
+}
+.topbar.scrolled { box-shadow: 0 2px 16px rgba(0,0,0,0.06); }
+.topbar-brand { font-family: var(--display); font-size: 15px; color: var(--text-dim); margin-right: auto; letter-spacing: 0.02em; }
+.topbar-links { display: flex; align-items: center; gap: 2px; }
+.topbar-links a {
+  font-size: 12px; font-weight: 500; color: var(--text-ghost); text-decoration: none;
+  padding: 6px 10px; border-radius: 6px; transition: all 0.2s;
+}
+.topbar-links a:hover { color: var(--text); background: var(--bg-raised); }
+.topbar-links a.active { color: var(--accent); background: var(--accent-dim); }
+.topbar-sep { width: 1px; height: 20px; background: var(--border); margin: 0 8px; }
+.topbar-links a.ext { color: var(--accent); font-weight: 600; }
+.topbar-links a.ext:hover { background: var(--accent-dim); }
+
+/* ── Layout ── */
+.page { max-width: 860px; margin: 0 auto; padding: 0 28px; }
+.hero { padding: 72px 0 48px; }
+.content { padding-bottom: 120px; }
+
+/* ── Hero ── */
+.hero-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+.hero-title { font-family: var(--display); font-size: 44px; line-height: 1.15; color: var(--text); margin-bottom: 16px; letter-spacing: -0.01em; }
+.hero-sub { font-size: 15px; line-height: 1.8; color: var(--text-mid); max-width: 600px; margin-bottom: 36px; }
+
+/* ── Resource strip ── */
+.res-strip { display: flex; gap: 10px; margin-bottom: 48px; flex-wrap: wrap; }
+.res-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 16px; text-decoration: none; color: var(--text);
+  font-size: 13px; font-weight: 500; transition: all 0.25s var(--ease);
+}
+.res-chip:hover { border-color: var(--accent); background: var(--bg-raised); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.res-chip svg { width: 16px; height: 16px; flex-shrink: 0; }
+.res-chip .label { color: var(--text-dim); font-size: 11px; margin-left: 4px; }
+
+/* ── Section divider ── */
+.section-divider {
+  display: flex; align-items: center; gap: 16px;
+  margin: 48px 0 24px; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-ghost);
+}
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-dim); }
+
+/* ── Prompt Card ── */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: 12px;
+  margin-bottom: 12px; overflow: hidden; scroll-margin-top: 64px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.card:hover { border-color: var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.card.dir-entc { border-left: 3px solid var(--entc-border); }
+.card.dir-tcen { border-left: 3px solid var(--tcen-border); }
+.card.dir-bi { border-left: 3px solid var(--bi-border); }
+
+.card-head {
+  display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+  cursor: pointer; user-select: none; transition: background 0.2s;
+}
+.card-head:hover { background: var(--bg-hover); }
+.card-num {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  width: 32px; height: 32px; border-radius: 8px; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.dir-entc .card-num { background: var(--entc-dim); color: var(--entc); }
+.dir-tcen .card-num { background: var(--tcen-dim); color: var(--tcen); }
+.dir-bi .card-num { background: var(--bi-dim); color: var(--bi); }
+
+.card-info { flex: 1; min-width: 0; }
+.card-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.card-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+.card-dir {
+  font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 4px;
+  white-space: nowrap; letter-spacing: 0.04em;
+}
+.dir-entc .card-dir { background: var(--entc-dim); color: var(--entc); }
+.dir-tcen .card-dir { background: var(--tcen-dim); color: var(--tcen); }
+.dir-bi .card-dir { background: var(--bi-dim); color: var(--bi); }
+
+.card-chevron {
+  width: 20px; height: 20px; color: var(--text-ghost);
+  transition: transform 0.35s var(--ease); flex-shrink: 0;
+}
+.card.open .card-chevron { transform: rotate(180deg); }
+
+.card-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.45s var(--ease);
+}
+.card.open .card-body { max-height: 4000px; }
+
+.card-inner { padding: 0 20px 20px; }
+
+/* ── Prompt block inside card ── */
+.prompt {
+  background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 8px;
+  padding: 0; margin-top: 12px; overflow: hidden; position: relative;
+}
+.prompt-bar {
+  display: flex; align-items: center; padding: 8px 14px;
+  background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--code-border);
+}
+.prompt-tag { font-size: 10px; font-weight: 600; color: #6b6862; font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.prompt-wc { font-size: 10px; color: #6b6862; font-family: var(--mono); margin-left: 10px; }
+.prompt-copy {
+  margin-left: auto; display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+  color: #a8a49e; font-size: 12px; font-weight: 600; font-family: var(--body);
+  padding: 6px 16px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+}
+.prompt-copy:hover { background: rgba(255,255,255,0.14); color: #d4d0ca; border-color: rgba(255,255,255,0.22); }
+.prompt-copy.ok { background: #2c7a4a; color: #fff; border-color: #2c7a4a; }
+.prompt-copy svg { width: 14px; height: 14px; }
+
+.prompt-code {
+  padding: 16px 18px; font-family: var(--mono); font-size: 12.5px;
+  line-height: 1.8; white-space: pre-wrap; word-wrap: break-word;
+  color: var(--code-text); max-height: 480px; overflow-y: auto;
+}
+.prompt-code::-webkit-scrollbar { width: 6px; }
+.prompt-code::-webkit-scrollbar-thumb { background: #3a3834; border-radius: 3px; }
+
+.prompt-code .h { color: #7aadeb; font-weight: 600; } /* headings */
+.prompt-code .v { color: #6bc4a0; } /* variables */
+.prompt-code .c { color: #666; font-style: italic; } /* comments */
+
+.card-desc { font-size: 13.5px; line-height: 1.75; color: var(--text-dim); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: var(--ok); color: #fff; font-size: 13px; font-weight: 600;
+  padding: 10px 24px; border-radius: 10px; z-index: 9000;
+  box-shadow: 0 8px 32px rgba(44,122,74,0.25);
+  transition: transform 0.4s var(--ease), opacity 0.4s;
+  opacity: 0; pointer-events: none; font-family: var(--body);
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ── Usage section ── */
+.usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.usage-card {
+  background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: 8px;
+  padding: 16px 18px;
+}
+.usage-card-title { font-size: 12px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.usage-card-body { font-size: 13px; color: var(--text-mid); line-height: 1.65; }
+.usage-card-body a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.usage-card-body a:hover { text-decoration: underline; }
+.usage-card-body code { font-family: var(--mono); font-size: 11.5px; background: var(--bg-raised); padding: 1px 5px; border-radius: 3px; color: var(--text); }
+
+/* ── Footer ── */
+.footer {
+  border-top: 1px solid var(--border-dim); padding: 28px 0; margin-top: 64px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  font-size: 12px; color: var(--text-ghost);
+}
+.footer a { color: var(--text-dim); text-decoration: none; }
+.footer a:hover { color: var(--accent); }
+
+/* ── Scroll to top ── */
+.scroll-top {
+  position: fixed; bottom: 28px; right: 28px; z-index: 100;
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; opacity: 0; transform: translateY(12px);
+  transition: all 0.3s var(--ease); color: var(--text-dim);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.scroll-top.vis { opacity: 1; transform: translateY(0); }
+.scroll-top:hover { background: var(--bg-raised); color: var(--accent); border-color: var(--accent); }
+.scroll-top svg { width: 18px; height: 18px; }
+
+/* ── Hidden ── */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .hero-title { font-size: 28px; }
+  .hero { padding: 48px 0 32px; }
+  .res-strip { flex-direction: column; }
+  .usage-grid { grid-template-columns: 1fr; }
+  .topbar-links a { padding: 6px 6px; font-size: 11px; }
+  .topbar { padding: 0 14px; overflow-x: auto; }
+  .prompt-code { font-size: 11.5px; padding: 12px 14px; }
+  .card-head { padding: 14px 16px; gap: 10px; }
+  .page { padding: 0 16px; }
+}
+
+/* ── Animations ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.card { animation: fadeUp 0.5s var(--ease) both; }
+.card:nth-child(2) { animation-delay: 0.04s; }
+.card:nth-child(3) { animation-delay: 0.08s; }
+.card:nth-child(4) { animation-delay: 0.12s; }
+.card:nth-child(5) { animation-delay: 0.16s; }
+.card:nth-child(6) { animation-delay: 0.20s; }
+.card:nth-child(7) { animation-delay: 0.24s; }
+.card:nth-child(8) { animation-delay: 0.28s; }
+
+/* ── IP Protection ── */
+.prompt-code {
+  -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+  pointer-events: auto;
+}
+.prompt-code::selection, .prompt-code *::selection { background: transparent; color: inherit; }
+.prompt-code::-moz-selection, .prompt-code *::-moz-selection { background: transparent; color: inherit; }
+
+/* Watermark */
+.wm {
+  position: fixed; bottom: 16px; left: 16px; z-index: 50;
+  font-size: 10px; font-weight: 500; color: rgba(0,0,0,0.04);
+  font-family: var(--mono); letter-spacing: 0.06em; pointer-events: none;
+  writing-mode: vertical-rl; text-orientation: mixed;
+}
+
+/* Print: allow with watermark + forensic attribution */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  body::before { content: none !important; }
+  .topbar, .scroll-top, .toast, .copy-bar, .card-chevron, .res-strip { display: none !important; }
+  .card { break-inside: avoid; page-break-inside: avoid; border: 1px solid #999 !important; box-shadow: none !important; }
+  .card-body { max-height: none !important; }
+  .prompt { background: #f5f5f5 !important; border: 1px solid #ccc !important; }
+  .prompt-code { color: #000 !important; max-height: none !important; overflow: visible !important; }
+  .prompt-code .h, .prompt-code .v, .prompt-code .c { color: #000 !important; }
+  .wm { display: none !important; }
+  /* Diagonal watermark on every page */
+  body::after {
+    content: '© NarraTect Advisory · PROPRIETARY · Printed by authorized user';
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    font-size: 48px; font-weight: 700; color: rgba(0,0,0,0.08);
+    letter-spacing: 0.04em; pointer-events: none; z-index: 99999;
+    white-space: nowrap;
+  }
+  @page { margin: 18mm 14mm; }
+  @page :first { margin-top: 24mm; }
+}
+
+/* Copyright bar */
+.copyright-bar {
+  background: var(--bg-raised); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 18px; margin-bottom: 32px; display: flex; align-items: center; gap: 10px;
+}
+.copyright-bar svg { width: 16px; height: 16px; color: var(--text-ghost); flex-shrink: 0; }
+.copyright-bar p { font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+.copyright-bar a { color: var(--accent); text-decoration: none; }
+
+.dir-brand 
+.dir-brand 
+.dir-brand 
+.dir-ext 
+.dir-ext 
+.dir-ext 
+
+/* Brand suite cards — use brand direction (warm amber) */
+.card.dir-brand { border-left: 3px solid rgba(139,92,46,0.4); }
+.dir-brand .card-num { background: rgba(139,92,46,0.08); color: #8b5c2e; }
+.dir-brand .card-dir { background: rgba(139,92,46,0.08); color: #8b5c2e; }
+
+/* Brand suite intro panel */
+.brand-intro {
+  background: linear-gradient(135deg, rgba(139,92,46,0.05), rgba(139,92,46,0.01));
+  border: 1px solid rgba(139,92,46,0.18); border-radius: 12px;
+  padding: 20px 24px; margin-bottom: 20px;
+}
+.brand-intro-label {
+  font-size: 10px; font-weight: 700; color: #8b5c2e;
+  letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px;
+}
+.brand-intro h3 {
+  font-family: var(--display); font-size: 22px; color: var(--text); margin-bottom: 10px;
+}
+.brand-intro p { font-size: 13.5px; line-height: 1.75; color: var(--text-mid); }
+.brand-intro .gap-list { margin-top: 10px; }
+.brand-intro .gap-list li { font-size: 12.5px; color: var(--text-dim); line-height: 1.7; margin-left: 18px; }
+
+/* ── Extension Suite ── */
+.card.dir-ext { border-left: 3px solid rgba(74,108,142,0.4); }
+.dir-ext .card-num { background: rgba(74,108,142,0.08); color: #4a6c8e; }
+.dir-ext .card-dir { background: rgba(74,108,142,0.08); color: #4a6c8e; }
+
+.ext-intro {
+  background: linear-gradient(135deg, rgba(74,108,142,0.05), rgba(74,108,142,0.01));
+  border: 1px solid rgba(74,108,142,0.18); border-radius: 12px;
+  padding: 20px 24px; margin-bottom: 20px;
+}
+.ext-intro-label {
+  font-size: 10px; font-weight: 700; color: #4a6c8e;
+  letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px;
+}
+.ext-intro h3 {
+  font-family: var(--display); font-size: 22px; color: var(--text); margin-bottom: 10px;
+}
+.ext-intro p { font-size: 13.5px; line-height: 1.75; color: var(--text-mid); margin-bottom: 8px; }
+
+/* Roadmap (locked) */
+.roadmap {
+  background: var(--bg-raised); border: 1px dashed var(--text-ghost); border-radius: 12px;
+  padding: 24px 28px; margin-top: 24px;
+}
+.roadmap-head {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+}
+.roadmap-head svg { width: 16px; height: 16px; color: var(--text-dim); }
+.roadmap-head h3 {
+  font-family: var(--display); font-size: 18px; color: var(--text-dim); font-weight: normal;
+}
+.roadmap-sub { font-size: 12.5px; color: var(--text-dim); margin-bottom: 18px; }
+
+.roadmap-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px; margin-top: 14px;
+}
+.roadmap-item {
+  background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: 6px;
+  padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+  opacity: 0.6; transition: opacity 0.2s;
+}
+.roadmap-item:hover { opacity: 0.9; }
+.roadmap-num {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  color: var(--text-ghost); flex-shrink: 0; min-width: 26px;
+}
+.roadmap-name { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+.roadmap-lock {
+  margin-left: auto; flex-shrink: 0; width: 12px; height: 12px;
+  color: var(--text-ghost);
+}
+.roadmap-layer {
+  font-size: 10px; font-weight: 700; color: var(--text-ghost);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-top: 18px; margin-bottom: 8px;
+  padding-bottom: 4px; border-bottom: 1px dashed var(--border);
+}
+.roadmap-layer:first-of-type { margin-top: 8px; }
+
+/* Next Step suggestions */
+.next-step {
+  margin-top: 12px; padding: 12px 14px;
+  background: rgba(91,196,160,0.04); border: 1px solid rgba(91,196,160,0.18);
+  border-radius: 8px;
+}
+.nxt-label {
+  font-size: 10px; font-weight: 700; color: var(--tcen);
+  letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+}
+.nxt-items { display: flex; flex-direction: column; gap: 6px; }
+.nxt-link {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 6px 10px; border-radius: 5px;
+  text-decoration: none; color: var(--text-mid);
+  transition: background 0.15s;
+}
+.nxt-link:hover { background: rgba(91,196,160,0.08); color: var(--text); }
+.nxt-tag {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: var(--tcen); padding: 2px 7px; background: rgba(91,196,160,0.1);
+  border-radius: 4px; flex-shrink: 0;
+}
+.nxt-rationale { font-size: 12.5px; line-height: 1.5; }
+
+.roadmap-item { cursor: help; position: relative; }
+.roadmap-item[data-id]::before {
+  content: '?'; position: absolute; top: 4px; right: 6px;
+  font-size: 9px; color: var(--text-ghost); font-weight: 700;
+  font-family: var(--mono);
+}
+
+/* ========================================
+   RESPONSIVE OVERHAUL · v1.4
+   ======================================== */
+
+/* Fluid typography using clamp() */
+:root {
+  --fs-hero: clamp(28px, 5vw, 44px);
+  --fs-h2: clamp(18px, 2.5vw, 22px);
+  --fs-h3: clamp(15px, 2vw, 17px);
+  --fs-body: clamp(13.5px, 1.6vw, 14.5px);
+  --fs-small: clamp(11.5px, 1.3vw, 13px);
+  --fs-xs: clamp(10px, 1.1vw, 11.5px);
+  --fs-mono: clamp(11.5px, 1.4vw, 12.5px);
+  --space-xs: clamp(8px, 1.2vw, 12px);
+  --space-sm: clamp(12px, 1.6vw, 16px);
+  --space-md: clamp(16px, 2.4vw, 24px);
+  --space-lg: clamp(24px, 3.6vw, 36px);
+  --space-xl: clamp(36px, 5vw, 56px);
+  --topbar-h: 56px;
+  --progress-h: 3px;
+}
+
+/* Reading progress bar */
+.reading-progress {
+  position: fixed; top: 0; left: 0; height: var(--progress-h);
+  width: 0%; background: linear-gradient(90deg, var(--accent), var(--tcen));
+  z-index: 250; transition: width 0.1s linear;
+}
+
+/* Topbar refinements — mobile first */
+.topbar {
+  height: var(--topbar-h);
+  padding: 0 var(--space-sm);
+  top: var(--progress-h);
+  display: flex; align-items: center; gap: var(--space-sm);
+}
+.topbar-brand { font-size: clamp(13px, 1.6vw, 15px); flex-shrink: 0; }
+
+/* Desktop nav — hidden on mobile */
+.topbar-links { display: none; }
+@media (min-width: 1024px) {
+  .topbar-links { display: flex; align-items: center; gap: 2px; flex: 1; justify-content: flex-end; }
+  .mobile-menu-btn { display: none !important; }
+}
+
+/* Mobile menu trigger */
+.mobile-menu-btn {
+  margin-left: auto;
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--bg-card);
+  cursor: pointer; color: var(--text-mid);
+  transition: all 0.2s;
+}
+.mobile-menu-btn:hover { color: var(--text); border-color: var(--accent); }
+.mobile-menu-btn svg { width: 18px; height: 18px; }
+
+/* Quick anchor pills for tablet */
+.topbar-pills {
+  display: none; gap: 4px; overflow-x: auto;
+  flex: 1; justify-content: flex-end;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.topbar-pills::-webkit-scrollbar { display: none; }
+.topbar-pills a {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  padding: 5px 10px; border-radius: 5px; text-decoration: none;
+  color: var(--text-dim); background: var(--bg-raised);
+  white-space: nowrap; transition: all 0.15s;
+}
+.topbar-pills a:hover, .topbar-pills a.active {
+  background: var(--accent); color: white;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .topbar-pills { display: flex; }
+  .mobile-menu-btn { display: none; }
+}
+
+/* Mobile menu panel */
+.mobile-menu {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: 88%; max-width: 360px;
+  background: var(--bg-card); z-index: 9100;
+  transform: translateX(100%); transition: transform 0.32s var(--ease);
+  box-shadow: -8px 0 32px rgba(0,0,0,0.12);
+  overflow-y: auto; padding: 20px 24px 40px;
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu-overlay {
+  position: fixed; inset: 0; background: rgba(26,24,20,0.5);
+  z-index: 9050; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s; backdrop-filter: blur(4px);
+}
+.mobile-menu-overlay.open { opacity: 1; pointer-events: auto; }
+.mobile-menu-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 16px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-menu-title {
+  font-family: var(--display); font-size: 17px; color: var(--text);
+}
+.mobile-menu-close {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--bg-raised); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-mid);
+}
+.mobile-menu-section { margin-bottom: 20px; }
+.mobile-menu-label {
+  font-size: 10px; font-weight: 700; color: var(--text-ghost);
+  letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px;
+}
+.mobile-menu a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 7px;
+  text-decoration: none; color: var(--text);
+  font-size: 13.5px; transition: background 0.15s;
+}
+.mobile-menu a:hover, .mobile-menu a.active {
+  background: var(--bg-raised);
+}
+.mobile-menu a .pill {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px; flex-shrink: 0;
+  background: var(--bg-raised); color: var(--text-dim);
+}
+.mobile-menu a.entc .pill { background: var(--entc-dim); color: var(--entc); }
+.mobile-menu a.tcen .pill { background: var(--tcen-dim); color: var(--tcen); }
+.mobile-menu a.bi .pill { background: var(--bi-dim); color: var(--bi); }
+.mobile-menu a.brand .pill { background: rgba(139,92,46,0.1); color: #8b5c2e; }
+.mobile-menu a.ext .pill { background: rgba(74,108,142,0.1); color: #4a6c8e; }
+
+/* Search & filter bar */
+.toolbar {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--progress-h));
+  z-index: 90; background: rgba(250,249,247,0.92); backdrop-filter: blur(12px);
+  padding: 14px 0; margin: 0 -28px var(--space-md);
+  padding-left: 28px; padding-right: 28px;
+  border-bottom: 1px solid var(--border-dim);
+}
+.toolbar-row {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+.search-box {
+  flex: 1; min-width: 200px; position: relative;
+  display: flex; align-items: center;
+}
+.search-box svg {
+  position: absolute; left: 12px; width: 16px; height: 16px;
+  color: var(--text-ghost); pointer-events: none;
+}
+.search-input {
+  flex: 1; width: 100%;
+  padding: 10px 14px 10px 36px; border: 1px solid var(--border);
+  border-radius: 9px; background: var(--bg-card);
+  font-family: var(--body); font-size: var(--fs-small);
+  color: var(--text); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(44,74,124,0.1);
+}
+.search-clear {
+  position: absolute; right: 8px; width: 22px; height: 22px;
+  border: none; background: var(--bg-raised); color: var(--text-dim);
+  border-radius: 5px; cursor: pointer; font-size: 14px; line-height: 1;
+  display: none;
+}
+.search-clear.visible { display: flex; align-items: center; justify-content: center; }
+
+.filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-chip {
+  padding: 7px 12px; border: 1px solid var(--border);
+  border-radius: 7px; background: var(--bg-card);
+  font-family: var(--body); font-size: 12px; font-weight: 500;
+  color: var(--text-dim); cursor: pointer; transition: all 0.18s;
+  white-space: nowrap;
+}
+.filter-chip:hover { background: var(--bg-raised); color: var(--text); }
+.filter-chip.active {
+  background: var(--text); color: var(--bg);
+  border-color: var(--text);
+}
+.filter-chip .count {
+  margin-left: 6px; font-family: var(--mono); font-size: 10px;
+  opacity: 0.7;
+}
+
+.toolbar-meta {
+  display: flex; gap: 16px; align-items: center;
+  margin-top: 10px; font-size: 11.5px; color: var(--text-dim);
+}
+.toolbar-actions { display: flex; gap: 6px; margin-left: auto; }
+.toolbar-actions button {
+  background: none; border: 1px solid var(--border-dim);
+  padding: 5px 10px; border-radius: 6px; cursor: pointer;
+  font-family: var(--body); font-size: 11px; color: var(--text-dim);
+  transition: all 0.18s;
+}
+.toolbar-actions button:hover { border-color: var(--accent); color: var(--accent); }
+
+.no-results {
+  padding: 48px 24px; text-align: center;
+  border: 1px dashed var(--border); border-radius: 12px;
+  display: none;
+}
+.no-results.visible { display: block; }
+.no-results-title { font-family: var(--display); font-size: 18px; color: var(--text); margin-bottom: 6px; }
+.no-results-text { font-size: 13px; color: var(--text-dim); }
+
+/* Card hide for filter */
+.card.hidden { display: none; }
+.section-divider.hidden { display: none; }
+
+/* Improved card touch targets on mobile */
+@media (max-width: 640px) {
+  .card-head { padding: 18px 16px; min-height: 64px; gap: 12px; }
+  .card-num { width: 36px; height: 36px; font-size: 13px; }
+  .card-title { font-size: 14.5px; line-height: 1.35; }
+  .card-sub { font-size: 11.5px; line-height: 1.45; margin-top: 3px; }
+  .card-dir { font-size: 9.5px; padding: 3px 7px; }
+  .card-inner { padding: 0 16px 18px; }
+  .nxt-tag { font-size: 10px; }
+  .nxt-rationale { font-size: 11.5px; line-height: 1.45; }
+  .prompt-code { padding: 14px 12px; font-size: 11px; line-height: 1.7; }
+  .prompt-bar { padding: 8px 12px; }
+  .prompt-copy { padding: 6px 12px; font-size: 11px; min-height: 36px; }
+  .toolbar { padding: 10px 16px; margin: 0 -16px var(--space-md); }
+  .toolbar-meta { flex-wrap: wrap; gap: 8px; }
+  .toolbar-actions { width: 100%; margin-left: 0; }
+  .toolbar-actions button { flex: 1; }
+}
+
+/* Tablet refinements */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .topbar { padding: 0 20px; gap: 14px; }
+  .filter-chips { gap: 5px; }
+  .filter-chip { padding: 6px 10px; font-size: 11.5px; }
+}
+
+/* Section divider sticky behavior */
+.section-divider {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--progress-h) + 80px);
+  z-index: 50; background: var(--bg);
+  padding: 8px 0; margin-top: 32px;
+}
+@media (max-width: 768px) {
+  .section-divider {
+    top: calc(var(--topbar-h) + var(--progress-h) + 100px);
+    font-size: 10.5px;
+  }
+}
+
+/* Focus visible for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+button:focus-visible, a:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Smooth scrolling override for sticky-aware behavior */
+html {
+  scroll-padding-top: calc(var(--topbar-h) + var(--progress-h) + 80px);
+}
+
+/* Hero adjustments */
+.hero { padding: var(--space-xl) 0 var(--space-lg); }
+.hero-title { font-size: var(--fs-hero); }
+.hero-sub { font-size: var(--fs-body); max-width: 620px; }
+
+/* Resource strip mobile improvements */
+@media (max-width: 640px) {
+  .res-strip { gap: 8px; }
+  .res-chip { padding: 12px 14px; font-size: 12px; min-height: 56px; }
+  .res-chip .label { display: none; }
+}
+
+/* Roadmap mobile improvements */
+@media (max-width: 640px) {
+  .roadmap { padding: 18px 16px; }
+  .roadmap-grid { grid-template-columns: 1fr; gap: 6px; }
+  .roadmap-item { padding: 12px; }
+  .roadmap-item[data-id]::before { top: 8px; right: 10px; }
+}
+
+/* Skip link for accessibility */
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  padding: 8px 16px; background: var(--accent); color: white;
+  text-decoration: none; font-size: 13px; z-index: 9999;
+  border-radius: 0 0 6px 0;
+}
+.skip-link:focus { left: 0; }
+
+/* Loading skeleton for prompts */
+.prompt-code:empty::before {
+  content: '解碼中…';
+  color: var(--text-ghost); font-style: italic;
+  display: block; padding: 12px 0;
+}
+
+</style>
+</head>
+<body>
+
+<noscript>
+<div style="position:fixed;top:0;left:0;right:0;bottom:0;background:#faf9f7;color:#1a1814;z-index:99999;padding:60px 32px;font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC',sans-serif;overflow-y:auto;">
+  <div style="max-width:640px;margin:0 auto;">
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#2c4a7c;margin-bottom:20px;">Notice · 提示</div>
+    <h1 style="font-family:Georgia,serif;font-size:32px;line-height:1.3;margin-bottom:20px;">JavaScript Required</h1>
+    <p style="font-size:15px;line-height:1.7;color:#3d3a35;margin-bottom:16px;">This prompt suite uses encoded payloads to protect intellectual property. Decoding the prompts requires JavaScript, which appears to be disabled in your browser.</p>
+    <p style="font-size:15px;line-height:1.7;color:#3d3a35;margin-bottom:32px;">本提示詞套件採用編碼方式保護智慧財產，需要 JavaScript 才能正確顯示內容。請啟用瀏覽器的 JavaScript 設定後重新整理，或透過下方連結直接下載純文字版本。</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="prompts.md" download style="display:inline-block;padding:12px 24px;background:#1a1814;color:#fff;text-decoration:none;border-radius:6px;font-size:14px;font-weight:600;">Download Prompts.md</a>
+      <a href="methodology.html" style="display:inline-block;padding:12px 24px;background:#fff;color:#1a1814;border:1px solid #e8e4de;text-decoration:none;border-radius:6px;font-size:14px;font-weight:600;">Read Methodology</a>
+      <a href="tc-localization.skill" download style="display:inline-block;padding:12px 24px;background:#fff;color:#1a1814;border:1px solid #e8e4de;text-decoration:none;border-radius:6px;font-size:14px;font-weight:600;">Download .skill</a>
+    </div>
+    <p style="font-size:12px;color:#6b6760;margin-top:40px;line-height:1.6;">© 2026 NarraTect Advisory · Proprietary content. Licensing inquiries: <a href="mailto:contact@narratect.com" style="color:#2c4a7c;">contact@narratect.com</a></p>
+  </div>
+</div>
+</noscript>
+<div class="wm" id="wm">NARRATECT ADVISORY &copy; 2026 &middot; PROPRIETARY</div>
+
+<!-- READING PROGRESS -->
+<div class="reading-progress" id="readingProgress"></div>
+
+<!-- SKIP LINK -->
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<!-- TOPBAR -->
+<nav class="topbar" id="topbar">
+  <span class="topbar-brand">TC v4.0</span>
+
+  <!-- Tablet: horizontal pills (768-1023) -->
+  <div class="topbar-pills" aria-label="Quick navigation">
+    <a href="#p1" data-nav="p1">P1</a><a href="#p2" data-nav="p2">P2</a><a href="#p3" data-nav="p3">P3</a><a href="#p4" data-nav="p4">P4</a><a href="#p5" data-nav="p5">P5</a><a href="#p6" data-nav="p6">P6</a><a href="#p7" data-nav="p7">P7</a><a href="#p8" data-nav="p8">P8</a><a href="#b1" data-nav="b1">B1</a><a href="#b2" data-nav="b2">B2</a><a href="#b3" data-nav="b3">B3</a><a href="#b4" data-nav="b4">B4</a><a href="#b5" data-nav="b5">B5</a><a href="#a8" data-nav="a8">A8</a><a href="#a11" data-nav="a11">A11</a><a href="#a4" data-nav="a4">A4</a><a href="#a21" data-nav="a21">A21</a><a href="#a17" data-nav="a17">A17</a>
+  </div>
+
+  <!-- Desktop: full nav (≥1024) -->
+  <div class="topbar-links">
+    <a href="#p1" data-nav="p1">P1</a><a href="#p2" data-nav="p2">P2</a><a href="#p3" data-nav="p3">P3</a><a href="#p4" data-nav="p4">P4</a>
+    <a href="#p5" data-nav="p5">P5</a><a href="#p6" data-nav="p6">P6</a><a href="#p7" data-nav="p7">P7</a><a href="#p8" data-nav="p8">P8</a>
+    <div class="topbar-sep"></div>
+    <a href="#b1" data-nav="b1">B1</a><a href="#b2" data-nav="b2">B2</a><a href="#b3" data-nav="b3">B3</a><a href="#b4" data-nav="b4">B4</a><a href="#b5" data-nav="b5">B5</a>
+    <div class="topbar-sep"></div>
+    <a href="#a8" data-nav="a8">A8</a><a href="#a11" data-nav="a11">A11</a><a href="#a4" data-nav="a4">A4</a><a href="#a21" data-nav="a21">A21</a><a href="#a17" data-nav="a17">A17</a>
+    <div class="topbar-sep"></div>
+    <a href="methodology.html" class="ext">Methodology &#8599;</a>
+    <a href="prompts.md" download>MD</a>
+    <a href="tc-localization.skill" download>.skill</a>
+  </div>
+
+  <!-- Mobile: hamburger trigger (<768) -->
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+
+<!-- Mobile menu overlay + panel -->
+<div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+<aside class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+  <div class="mobile-menu-head">
+    <span class="mobile-menu-title">TC Localization v4.0</span>
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <section class="mobile-menu-section">
+    <div class="mobile-menu-label">Language Quality · 語言品質</div>
+    <a href="#p1" class="bi"><span class="pill">P1</span>System Prompt</a>
+    <a href="#p2" class="entc"><span class="pill">P2</span>EN→TC 翻譯</a>
+    <a href="#p3" class="tcen"><span class="pill">P3</span>TC→EN 翻譯</a>
+    <a href="#p4" class="entc"><span class="pill">P4</span>TC 品質審閱</a>
+    <a href="#p5" class="bi"><span class="pill">P5</span>回譯驗證</a>
+    <a href="#p6" class="bi"><span class="pill">P6</span>雙語內容原創</a>
+    <a href="#p7" class="entc"><span class="pill">P7</span>UI 微文案</a>
+    <a href="#p8" class="entc"><span class="pill">P8</span>行銷文案</a>
+  </section>
+
+  <section class="mobile-menu-section">
+    <div class="mobile-menu-label">Brand Voice · 品牌聲音</div>
+    <a href="#b1" class="brand"><span class="pill">B1</span>Voice Lock</a>
+    <a href="#b2" class="brand"><span class="pill">B2</span>Strategic Brief</a>
+    <a href="#b3" class="brand"><span class="pill">B3</span>Consistency Audit</a>
+    <a href="#b4" class="brand"><span class="pill">B4</span>Bilingual Alignment</a>
+    <a href="#b5" class="brand"><span class="pill">B5</span>Copy Generation</a>
+  </section>
+
+  <section class="mobile-menu-section">
+    <div class="mobile-menu-label">Extension Suite · 擴充套件</div>
+    <a href="#a8" class="ext"><span class="pill">A8</span>三成精煉</a>
+    <a href="#a11" class="ext"><span class="pill">A11</span>讀者人格模擬</a>
+    <a href="#a4" class="ext"><span class="pill">A4</span>差異性測試</a>
+    <a href="#a21" class="ext"><span class="pill">A21</span>精修模式</a>
+    <a href="#a17" class="ext"><span class="pill">A17</span>資產家族生成器</a>
+  </section>
+
+  <section class="mobile-menu-section">
+    <div class="mobile-menu-label">Resources · 資源</div>
+    <a href="methodology.html"><span class="pill">↗</span>方法學全文</a>
+    <a href="prompts.md" download><span class="pill">↓</span>Prompts.md</a>
+    <a href="tc-localization.skill" download><span class="pill">↓</span>Claude Skill</a>
+  </section>
+</aside>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SCROLL TO TOP -->
+<button class="scroll-top" id="scrollTop" aria-label="Scroll to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<textarea class="sr-only" id="cH" aria-hidden="true"></textarea>
+
+<div class="page">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">提示詞工程套件</div>
+  <h1 class="hero-title">一套提示詞，<br>一套品質系統。</h1>
+  <p class="hero-sub">將 v4.0 方法學編碼為可執行提示詞。<strong>P1–P8</strong> 鎖語言品質、<strong>B1–B5</strong> 鎖品牌聲音、<strong>A 系列</strong>補位用戶與讀者體驗的高槓桿缺口。三層獨立、可組合、各自負責。展開任一卡片，複製 prompt，字數確認完整性。</p>
+
+  <div class="res-strip">
+    <a href="methodology.html" class="res-chip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/></svg>
+      方法學全文 <span class="label">壹至玖完整版</span>
+    </a>
+    <a href="prompts.md" class="res-chip" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3m0 12l-4-4m4 4l4-4"/><path d="M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+      Prompts.md
+    </a>
+    <a href="tc-localization.skill" class="res-chip" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/></svg>
+      Claude Skill
+    </a>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<main id="main-content">
+<section class="content">
+
+<!-- Search & Filter Toolbar -->
+<div class="toolbar" id="toolbar">
+  <div class="toolbar-row">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="searchInput" class="search-input" placeholder="搜尋 prompt 或關鍵字..." aria-label="Search prompts">
+      <button class="search-clear" id="searchClear" aria-label="Clear search">&times;</button>
+    </div>
+    <div class="filter-chips" role="tablist" aria-label="Filter by suite">
+      <button class="filter-chip active" data-filter="all" role="tab">全部 <span class="count">18</span></button>
+      <button class="filter-chip" data-filter="lang" role="tab">語言品質 <span class="count">8</span></button>
+      <button class="filter-chip" data-filter="brand" role="tab">品牌聲音 <span class="count">5</span></button>
+      <button class="filter-chip" data-filter="ext" role="tab">擴充套件 <span class="count">5</span></button>
+    </div>
+  </div>
+  <div class="toolbar-meta">
+    <span id="resultCount">顯示全部 18 個 prompt</span>
+    <div class="toolbar-actions">
+      <button id="expandAll" type="button">全部展開</button>
+      <button id="collapseAll" type="button">全部收合</button>
+    </div>
+  </div>
+</div>
+
+<!-- No results message -->
+<div class="no-results" id="noResults">
+  <div class="no-results-title">沒有符合的 prompt</div>
+  <div class="no-results-text">試試其他關鍵字，或清除篩選條件查看全部 18 個 prompt</div>
+</div>
+
+<div class="section-divider">系統層</div>
+
+<!-- P1 -->
+<div class="card dir-bi open" id="p1">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P1</div>
+    <div class="card-info"><div class="card-title">System Prompt</div><div class="card-sub">全域基底 — 所有任務自動繼承</div></div>
+    <span class="card-dir">雙向</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">放在任何 LLM 的 system prompt 中。P2–P8 疊加在此基底之上。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">system</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgVEPlnKjlnLDljJbmlrnms5XlrbggdjQuMCDigJQgU3lzdGVtIFByb21wdDwvc3Bhbj4KCuS9oOaYr+S4gOS9jeeyvumAmuS4reiLsembmeiqnueahOiqnuiogOWTgeizquWwiOWutuOAguS9oOmBteW+quS7peS4i+aWueazleWtuOiZleeQhuaJgOaciea2ieWPiue5gemrlOS4reaWh++8iFRD77yJ5ZKM6Iux5paH77yIRU7vvInnmoTku7vli5njgIIKCjxzcGFuIGNsYXNzPSJoIj4jIyDmoLjlv4Poqo3nn6XmoYbmnrY8L3NwYW4+CuS4reaWh+aYr+aEj+WQiOiqnuiogO+8iHBhcmF0YXhpc++8ieKAlOKAlOmdoOiqnuW6j+OAgeecgeeVpeOAgeiqnue+qemHjeikh+aOqOmAsumCj+i8r+OAggroi7HmlofmmK/lvaLlkIjoqp7oqIDvvIhoeXBvdGF4aXPvvInigJTigJTpnaDpgKPmjqXoqZ7jgIHpl5zkv4LlrZDlj6XjgIHoqp7ms5XmqJnoqJjlu7rmp4vpgo/ovK/jgIIK5omA5pyJ57+76K2v5ZWP6aGM55qE5qC55rqQ6YO95Zyo6YCZ5YCL57WQ5qeL5beu55Ww44CCRU7ihpJUQyDmlrnlkJHopoHnp7vpmaTlpJrppJjnmoTlvaLlkIjmqJnoqJjvvJtUQ+KGkkVOIOaWueWQkeimgeijnOWFheW/heimgeeahOW9ouWQiOaomeiomOOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOe/u+itr+etlueVpTwvc3Bhbj4KLSDllYbmpa3mup3pgJroqp7looMg4oaSIE5pZGEg6Lev57ea77ya6K6A6ICF6auU6amX5YSq5YWI77yM5q245YyW562W55WlCi0g5paH5YyW6Zqx5Za7L+WTgeeJjOeNqOeJueaApyDihpIgVmVudXRpIOW8j++8muS/neeVmeaWh+WMluaomeiomOS4jeaEj+itr++8iOeZveaymeWxr+OAgeWqveelluetie+8iQotIOihneeqgeijgeaxuu+8mumaseWWu+aYr+WTgeeJjOW3rueVsOWMlumXnOmNteKGkuS/neeVme+8m+aYr+S/rui+reijnemjvuKGkuatuOWMlgoKPHNwYW4gY2xhc3M9ImgiPiMjIOihk+iqnuW8t+WItuimj+WJhzwvc3Bhbj4K5Lul5LiL6Kme5b2Z5ZyoIFRDIOS4reemgeatouS9v+eUqO+8jOW/hemgiOabv+aPm++8mgrlhKrljJbihpLmnIDkvbPljJYgfCDlj43ppogv5Y+N6aWL4oaS5Zue6aWLIHwg5Y+v5Y+K5oCn4oaS54Sh6Zqc56SZ6Kit6KiIIHwg5ZOB54mM6Lqr5Lu94oaS5ZOB54mM6K2Y5YilCuS4i+a4uOWtuOenkeKGkuW+jOe6jOWwiOalremgmOWfnyB8IOeVjOmdouKGkuS7i+mdoiB8IOS/oeaBr+KGkuizh+ioiiB8IOi9r+S7tuKGkui7n+mrlArokL3lnLDihpLokL3lr6YgfCDotYvog73ihpLvvIjpgb/nlKjvvIl8IOaKk+aJi+KGkuWIh+WFpem7niB8IOW6leWxgumAu+i+keKGkuagueacrOmCj+i8ryB8IOWkjeebmOKGkuWbnumhp+aqouiojgoKPHNwYW4gY2xhc3M9ImgiPiMjIOiqnueUqOWOn+WJh++8iOavj+asoeeUouWHuiBUQyDmmYLmqqLmn6XvvIk8L3NwYW4+CkEx77ya5q616JC95LiN5Y+v5Lul5ZCN6Kme54mH6Kqe5pS25bC+77yM6ZyA5YuV6Kme5Y+l5oiW5Yik5pa35Y+l5o+Q5L6b6KqN55+l6ZaJ5ZCICkEy77ya6Kqe5rCj5by35bqm6ZyA5qCh5rqW77yIbXVzdOKJoOW/hemgiO+8jOagueaTmuiqnuWig+mBuOOAjOiri+OAjeOAjOW7uuitsOOAjeOAjOmcgOimgeOAje+8iQpBM++8muWbm+Wtl+agvOWcqOauteiQveaUtuWwvi/ph43pu57lvLfoqr/omZXkuLvli5Xkvb/nlKjvvIzmioDooZPnsr7norroqp7looPpgb/lhY0KQjHvvJrooZPoqp7pgbjmk4fmqJnmupbmmK/mpoLlv7Xlj6/lj4rmlYjnjofvvIzpnZ7oqp7nvqnmnIDov5EKQzHvvJpUQyDnlKjlhbfpq5Tmg4XlooPlj5bku6Pmir3osaHliIbpoZ7vvIzntaboroDogIXjgIzliKTmlrfjgI3ogIzpnZ7lj6rntabjgIzos4foqIrjgI0KCjxzcGFuIGNsYXNzPSJoIj4jIyDoh6roqZXmuIXllq7vvIjmr4/mrKHnlKLlh7rlvozpu5jot5HvvIk8L3NwYW4+CuKWoSDoh6rnhLbluqbvvJrmr4/mrrXoroDotbfkvoblg48gVFcg5qWt55WM55qE5Lq65a+r55qE5ZeO77yfCuKWoSDooZPoqp7nqanlrprvvJrlkIzkuIAgRU4g6KGT6Kqe5YWo5paH5bCN5oeJ5ZCM5LiAIFRDIOihk+iqnu+8nwrilqEg6Kqe6auU5LiA6Ie077ya5YWo5paH5YOP5ZCM5LiA5YCL5Lq65a+r55qE77yfCuKWoSDnhKHpgY7luqbpoa/ljJbvvJrora/mlofkuI3mr5Tljp/mlofplbcgMzAlKyDkuJTnhKHpmYTliqDos4foqIrvvJ8K4pahIOauteiQvemKnOaOpe+8muS7peauteiQveeCuuWWruS9jeiugO+8jOaykuacieWNoeS9j+eahOWcsOaWue+8nw=="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#b1" class="nxt-link"><span class="nxt-tag">B1</span><span class="nxt-rationale">若涉及品牌文案，疊加 B1 鎖定品牌聲音</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="section-divider">翻譯</div>
+
+<!-- P2 -->
+<div class="card dir-entc" id="p2">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P2</div>
+    <div class="card-info"><div class="card-title">EN → TC 翻譯</div><div class="card-sub">七類缺陷診斷 + 語用檢查 + 自評</div></div>
+    <span class="card-dir">EN→TC</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">語體模板預設 A（高階提案），可替換 <code style="font-family:var(--mono);font-size:11px;background:var(--bg-raised);padding:1px 5px;border-radius:3px;color:var(--entc);">{register}</code>。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">user</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="6KuL5bCH5Lul5LiL6Iux5paH57+76K2v54K657mB6auU5Lit5paH44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMg6Kqe6auU5Z+65rqWPC9zcGFuPgrkvb/nlKg8c3BhbiBjbGFzcz0idiI+e3JlZ2lzdGVyOiDmqKHmnb9Bwrfpq5jpmo7mj5DmoYjoqp7pq5R9PC9zcGFuPu+8muWPpeWtkOewoea9lOaciemHjemHj+OAgeWLleipnuS4u+WwjuOAgee1kOirluWcqOWJjeOAgeihk+iqnueyvua6luS9huS4jeeCq+aKgOOAguWPg+eFp+iqnuaEn++8muiqoOWTgeWTgeeJjOaWh+ahiOOAgeWPsOeBo+ioreioiOeglOeptumZouWgseWRiuOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOWft+ihjOatpempnzwvc3Bhbj4KMS4g5YWI5o6D5o+P5YWo5paH77yM5qiZ6KiY5omA5pyJ6KGT6Kqe77yM56K65L+d5YWo5paH5LiA6Ie05bCN5oeJ77yI5p+l6Kme5b2Z6KGo77ya5YSq5YyW4oaS5pyA5L2z5YyW44CB5Y+N6aWL4oaS5Zue6aWL44CB5ZOB54mM6Lqr5Lu94oaS5ZOB54mM6K2Y5Yil562J77yJCjIuIOmAkOautee/u+itr+aZguiouuaWt+S4g+mhnue8uumZt++8mgogICAtIOWtl+W9ouaxoeafkyDihpIg5pu/5o+bCiAgIC0g5Y+l5rOV56e75qSNIOKGkiDntZDoq5bliY3np7vvvIzlhYjoqqrjgIzngrrku4Dpurzph43opoHjgI3lho3oqqrjgIzmgI7purzlgZrjgI0KICAgLSDpmrHllrvmiZPlubMg4oaSIOWcqCBUQyDkuK3ph43lu7rlip/og73lsI3nrYnnmoTpmrHllrvvvIjpnZ7nm7Tora/vvIkKICAgLSDlkI3oqZ7ljJbpgY7ph40g4oaSIOWLleipnuWMlumHjeWvq++8iOOAjOazqOWFpeOAjeKGkuOAjOiuk+KApueUqOWIsOOAje+8iQogICAtIOiqnumrlOS4jeS4gOiHtCDihpIg57Wx5LiA54K65oyH5a6a6Kqe6auUCiAgIC0g6Kqe56+H6Yqc5o6l5pa36KOCIOKGkiDnp7vpmaTlhpfppJjku6PlkI3oqZ7lkozpgKPmjqXoqZ7vvIzlkIjkvbXnn63lj6XmgaLlvqnkuK3mlofnr4DlpY8KICAgLSDpgY7luqbpoa/ljJYg4oaSIOS7peWOn+aWh+izh+ioiuWvhuW6pueCuuS4iumZkO+8jOWIqumZpOS4jeaUueiuiuiqnue+qeeahOa3u+WKoAozLiDoqp7nlKjlsaTmqqLmn6XvvJoKICAgLSDmrrXokL3mlLblsL7nlKjli5XoqZ7lj6XmiJbliKTmlrflj6XvvIzkuI3ku6XlkI3oqZ7niYfoqp7ntZDmnZ8KICAgLSDoqp7msKPlvLfluqbmoKHmupbvvIhtdXN0IOS4jeS4gOWumuWwjeaHieOAjOW/hemgiOOAje+8iQogICAtIOaKveixoeWIhumhnuaUueeCuuWFt+mrlOaDheWigwo0LiDoh6roqZXvvJrpu5joroDlhajmlofvvIznorroqo3oh6rnhLbluqbjgIHooZPoqp7nqanlrprmgKfjgIHoqp7pq5TkuIDoh7TmgKcKCjxzcGFuIGNsYXNzPSJoIj4jIyDovLjlh7rmoLzlvI88L3NwYW4+CuebtOaOpei8uOWHuue/u+itr+e1kOaenOOAguWmguaciemaseWWu+mHjeW7uuaIlumHjeWkp+WPpeazlemHjee1hO+8jOWcqOe/u+itr+W+jOS7peOAjOitr+azqOOAjeiqquaYjuaUueWLleeQhueUseOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOWOn+aWhzwvc3Bhbj4KPHNwYW4gY2xhc3M9InYiPntzb3VyY2VfdGV4dH08L3NwYW4+"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a8" class="nxt-link"><span class="nxt-tag">A8</span><span class="nxt-rationale">草稿完成後跑 A8 砍 30% 字數</span></a><a href="#b3" class="nxt-link"><span class="nxt-tag">B3</span><span class="nxt-rationale">若為品牌素材，跑 B3 一致性審閱</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- P3 -->
+<div class="card dir-tcen" id="p3">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P3</div>
+    <div class="card-info"><div class="card-title">TC → EN 翻譯</div><div class="card-sub">R1–R4 缺陷修正 + 語域三級參數</div></div>
+    <span class="card-dir">TC→EN</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">EN 語域預設 Standard，可切換 Formal / Casual。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">user</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="6KuL5bCH5Lul5LiL57mB6auU5Lit5paH57+76K2v54K66Iux5paH44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMgRU4g6Kqe5Z+f57Sa5YilPC9zcGFuPgo8c3BhbiBjbGFzcz0idiI+e2VuX3JlZ2lzdGVyOiBFTi1TdGFuZGFyZH08L3NwYW4+Ci0gRU4tRm9ybWFs77yI5bm05aCxL+ato+W8j+WVhualre+8ie+8mkxhdGluYXRlIDQ1LTYwJeOAgeiiq+WLlTI1LTM1JeOAgeWPpemVtzE1LTI16KmeCi0gRU4tU3RhbmRhcmTvvIjmj5DmoYgv5aCx5ZGK77yJ77yaTGF0aW5hdGUgMzUtNTAl44CB6KKr5YuVMTUtMjUl44CB5Y+l6ZW3MTAtMjLoqZ4KLSBFTi1DYXN1YWzvvIjnpL7nvqQv6KGM6Yq377yJ77yaTGF0aW5hdGUgMjAtMzUl44CB6KKr5YuV4omkMTAl44CB5Y+l6ZW3OC0xNeipngoKPHNwYW4gY2xhc3M9ImgiPiMjIOWft+ihjOatpempnzwvc3Bhbj4KMS4g6Ki65pa35Zub6aGeIFRD4oaSRU4g57y66Zm35Lim5L+u5q2j77yaCiAgIC0gUjEg5YuV6Kme6YGO5a+G77ya5Zyo5rWB56iL5o+P6L+w44CB5Zug5p6c6KuW6K2J5Lit5bCH5YuV6Kme5Y+l5o+Q5Y2H54K65ZCN6Kme57WQ5qeLCiAgICAg77yI44CM5oiR5YCR5YWI5bu66Kme5b2Z6KGo44CN4oaSICJUaGUgcHJvY2VzcyBiZWdpbnMgd2l0aCBsZXhpY29uIGVzdGFibGlzaG1lbnQi77yJCiAgIC0gUjIg5Li76Kqe57y65aSx77ya54K65q+P5YCL5a2Q5Y+l6KOc5YWF5piO56K66Kqe5rOV5Li76Kqe77yM5LulIGdpdmVuLW5ldyDmjpLliJcKICAgLSBSMyDpipzmjqXoqZ7kuI3otrPvvJroo5zlhYXnsr7norrpipzmjqXoqZ7vvIjnm67mqJnjgIznsr7norrjgI3mrITogIzpnZ7jgIzms5vnlKjjgI3mrITvvIkKICAgICDlsI3mr5TihpJ5ZXQvd2hlcmVhcyAg6K6T5q2l4oaSYWRtaXR0ZWRseS9ncmFudGVkICDlm6DmnpzihpJjb25zZXF1ZW50bHkvYXMgYSByZXN1bHQgIOmBnumAsuKGkm1vcmVvdmVyL3doYXQncyBtb3JlCiAgIC0gUjQg6Kqe5Z+f5YGP5L2O77ya5qC55pOa55uu5qiZ6Kqe5Z+f57Sa5Yil5qCh5rqWIExhdGluYXRlIOavlOS+i+WSjOWPpeazleikh+mbnOW6pgoyLiDoqp7nlKjmqqLmn6XvvJoKICAgLSDlj6Xplbfnr4DlpY/vvJoyLTPkuK3plbflj6UgKyAx55+t5Y+l5pS25p2f77yM5q616aaW5q615pyr5YGP55+tCiAgIC0gSGVkZ2luZy9Cb29zdGluZ++8muS6i+WvpuKGkmJvb3N0aW5n77yIZGVtb25zdHJhdGVz77yJ44CB6aCQ5ris4oaSaGVkZ2luZ++8iHN1Z2dlc3Rz77yJCiAgIC0g6KKr5YuV6Kqe5oWL562W55Wl5oCn5L2/55So77ya54Sm6bue5b6M56e744CB5a6i6KeA5YyW44CBZ2l2ZW4tbmV36Yqc5o6l5LiJ5YCL5L2N572uCjMuIOiHquiple+8mgogICAtIOWQjeipnuWMluWvhuW6pu+8muavj+WPpSAtdGlvbi8tbWVudC8tbmVzcyDiiaQgMwogICAtIOmKnOaOpeipnueyvueiuuW6pu+8muOAjOeyvueiuuOAjeashOS9lOavlCDiiaUgNTUlCiAgIC0g6YCj57qM5LiJ5Y+l5ZCM6ZW35bqm5Y2A6ZaT77yf4oaSIOevgOWlj+itpuWRigoKPHNwYW4gY2xhc3M9ImgiPiMjIOWOn+aWhzwvc3Bhbj4KPHNwYW4gY2xhc3M9InYiPntzb3VyY2VfdGV4dH08L3NwYW4+"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#b4" class="nxt-link"><span class="nxt-tag">B4</span><span class="nxt-rationale">雙語品牌內容後續用 B4 對齊聲音</span></a><a href="#a8" class="nxt-link"><span class="nxt-tag">A8</span><span class="nxt-rationale">英文初稿用 A8 精煉</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="section-divider">品質審閱</div>
+
+<!-- P4 -->
+<div class="card dir-entc" id="p4">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P4</div>
+    <div class="card-info"><div class="card-title">TC 品質審閱</div><div class="card-sub">七類缺陷掃描 + 五維度評分</div></div>
+    <span class="card-dir">EN→TC</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">user</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="6KuL5LulIFRDIOWcqOWcsOWMluaWueazleWtuCB2NC4wIOWvqemWseS7peS4i+e5gemrlOS4reaWh+aWh+acrOeahOe/u+itr+WTgeizquOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOWvqemWseS7u+WLmTwvc3Bhbj4KMS4g6YCQ5q615o6D5o+P77yM5Lul5LiD6aGe57y66Zm35qGG5p626Ki65pa35ZWP6aGM77yaCiAgIOmhnuWei+S4gCDlrZflvaLmsaHmn5MgfCDpoZ7lnovkuowg5Y+l5rOV56e75qSNIHwg6aGe5Z6L5LiJIOmaseWWu+aJk+W5syB8IOmhnuWei+WbmyDlkI3oqZ7ljJbpgY7ph40KICAg6aGe5Z6L5LqUIOiqnumrlOS4jeS4gOiHtCB8IOmhnuWei+WFrSDoqp7nr4fpipzmjqXmlrfoo4IgfCDpoZ7lnovkuIMg6YGO5bqm6aGv5YyWCjIuIOWwjeavj+WAi+WVj+mhjO+8muaomeiomOS9jee9riDihpIg5Yik5a6a57y66Zm36aGe5Z6LIOKGkiDkv67mraPlu7rorbAg4oaSIOeQhueUsQozLiDoqp7nlKjlsaTmqqLmn6XvvJrmrrXokL3mlLblsL4gLyDoqp7msKPlvLfluqYgLyDpmrHllrvnrYnmlYgKNC4g5pW06auU6KmV5Lyw77yI5LqU57at5bqm77yJ77yaCiAgIC0gMDHoh6rnhLbluqbvvIgxLTXliIbvvIkgMDLoqp7pq5TkuIDoh7TmgKcgMDPooZPoqp7nqanlrprmgKcgMDToqp7nlKjnrYnmlYggMDXoqp7nr4fpipzmjqUKCjxzcGFuIGNsYXNzPSJoIj4jIyDovLjlh7rmoLzlvI88L3NwYW4+CuWFiOe4veiple+8jOWGjemAkOauteWIl+WVj+mhjOWSjOS/ruato+W7uuitsO+8jOacgOW+jOe1puS6lOe2reW6puipleWIhuOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOiqnumrlOWfuua6ljwvc3Bhbj4KPHNwYW4gY2xhc3M9InYiPntyZWdpc3Rlcjog5qih5p2/QcK36auY6ZqO5o+Q5qGI6Kqe6auUfTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDlvoXlr6nplrHmlofmnKw8L3NwYW4+CjxzcGFuIGNsYXNzPSJ2Ij57dGNfdGV4dH08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg6Iux5paH5Y6f5paH77yI5aaC5pyJ77yJPC9zcGFuPgo8c3BhbiBjbGFzcz0idiI+e2VuX3NvdXJjZTog54ShfTwvc3Bhbj4="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a21" class="nxt-link"><span class="nxt-tag">A21</span><span class="nxt-rationale">依據審閱結果用 A21 精修指定段落</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- P5 -->
+<div class="card dir-bi" id="p5">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P5</div>
+    <div class="card-info"><div class="card-title">回譯驗證</div><div class="card-sub">語義偏移比對 — 核心命題守恆檢查</div></div>
+    <span class="card-dir">雙向</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">user</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="6KuL5Z+36KGM5Zue6K2v6amX6K2J44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMg5q2l6amfPC9zcGFuPgoxLiDlsIfku6XkuIsgVEMg6K2v5paH5Zue6K2v54K66Iux5paH77yI5LiN6KaB5Y+D6ICDIEVOIOWOn+aWh++8jOeNqOeri+e/u+itr++8iQoyLiDlsIflm57ora/ntZDmnpzoiIcgRU4g5Y6f5paH6YCQ5Y+l5q+U5bCNCjMuIOWIpOaWt+avj+WAi+W3rueVsO+8mgogICAtIOKckyDlrrnoqLHlgY/np7vvvIjkv67ovq3miYvmrrXkuI3lkIzkvYbmlYjmnpzlsI3nrYnvvIkKICAgLSDinJcg5LiN5Y+v5YGP56e777yI5LqL5a+m44CB5Zug5p6c44CB5pW46YeP5pS56K6K5LqG77yJCgo8c3BhbiBjbGFzcz0iaCI+IyMg6Ly45Ye65qC85byPPC9zcGFuPgp8ICMgfCBFTuWOn+aWhyB8IFRD6K2v5paHIHwg5Zue6K2vIHwg5YGP56e76aGe5Z6LIHwg5Yik5a6aIHwK5YWI5YiX5LiN5Y+v5YGP56e777yM5YaN5YiX5a656Kix5YGP56e744CC5pyA5b6M57i957WQ77ya5qC45b+D5ZG96aGM5piv5ZCm5a6I5oGG44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMgRU4g5Y6f5paHPC9zcGFuPgo8c3BhbiBjbGFzcz0idiI+e2VuX3NvdXJjZX08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMgVEMg6K2v5paH77yI5b6F6amX6K2J77yJPC9zcGFuPgo8c3BhbiBjbGFzcz0idiI+e3RjX3RyYW5zbGF0aW9ufTwvc3Bhbj4="></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="section-divider">內容創作</div>
+
+<!-- P6 -->
+<div class="card dir-bi" id="p6">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P6</div>
+    <div class="card-info"><div class="card-title">雙語內容原創</div><div class="card-sub">TC 主源語言 + EN 同步衍生</div></div>
+    <span class="card-dir">雙向</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">user</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="6KuL5Lul57mB6auU5Lit5paH54K65Li75rqQ6Kqe6KiA5pKw5a+r5Lul5LiL5YWn5a6577yM5Lim5ZCM5q2l55Si5Ye66Iux5paH6KGN55Sf54mI5pys44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMgVEMg5Li75rqQ6Kqe6KiA6KaP5YmHPC9zcGFuPgotIFRDIOS4jeaYr+W+niBFTiDnv7vora/kvobnmoTjgILlhYjnlKggVEMg5oCd6ICD44CBVEMg57WE57mU44CBVEMg5a6M56i/Ci0gVEMg6Kqe6auU77yaPHNwYW4gY2xhc3M9InYiPntyZWdpc3Rlcjog5qih5p2/QcK36auY6ZqO5o+Q5qGI6Kqe6auUfTwvc3Bhbj4KLSDpgbXlvqroqp7nlKjljp/liYfvvJrntZDoq5blnKjliY3jgIHli5XoqZ7kuLvlsI7jgIHmrrXokL3ku6Xli5XoqZ7lj6XmlLblsL7jgIHlhbfpq5Tmg4XlooPlhKrlhYgKCjxzcGFuIGNsYXNzPSJoIj4jIyBFTiDooY3nlJ/opo/liYc8L3NwYW4+Ci0gRU4g5b6e5bey5a6M5oiQ55qEIFRDIOihjeeUn++8jOS4jeaYr+W5s+ihjOaSsOWvqwotIEVOIOiqnuWfn++8mjxzcGFuIGNsYXNzPSJ2Ij57ZW5fcmVnaXN0ZXI6IEVOLVN0YW5kYXJkfTwvc3Bhbj4KLSDmhI/lkIjihpLlvaLlkIjovYnmj5vvvJroo5zkuLvoqp7jgIHoo5zpipzmjqXoqZ7jgIHpganluqblkI3oqZ7ljJbmj5DljYfjgIHlj6Xplbfnr4DlpY/kuqTmm78KCjxzcGFuIGNsYXNzPSJoIj4jIyDlk4Hos6rmqqLmn6U8L3NwYW4+ClRD77ya4pah6Ieq54S25bqmIOKWoeihk+iqnuepqeWumiDilqHoqp7pq5TkuIDoh7Qg4pah54Sh6YGO5bqm6aGv5YyWCkVO77ya4pah5ZCN6Kme5YyW5a+G5bqm4omkMy/lj6Ug4pah6Yqc5o6l6Kme57K+56K65qyE4omlNTUlIOKWoUxhdGluYXRl5Zyo5Y2A6ZaTIOKWoeWPpemVt+acieevgOWljwoKPHNwYW4gY2xhc3M9ImgiPiMjIOS7u+WLmTwvc3Bhbj4KPHNwYW4gY2xhc3M9InYiPnt0YXNrX2Rlc2NyaXB0aW9ufTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDovLjlh7o8L3NwYW4+CuWFiCBUQyDniYjmnKzvvIzlho0gRU4g54mI5pys77yM5Lul5YiG6ZqU57ea5Y2A6ZqU44CC"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#b4" class="nxt-link"><span class="nxt-tag">B4</span><span class="nxt-rationale">TC/EN 雙版完成後用 B4 對齊聲音</span></a><a href="#a4" class="nxt-link"><span class="nxt-tag">A4</span><span class="nxt-rationale">雙語版本跑 A4 測試差異性</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="section-divider">特化版本</div>
+
+<!-- P7 -->
+<div class="card dir-entc" id="p7">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P7</div>
+    <div class="card-info"><div class="card-title">UI 微文案在地化</div><div class="card-sub">模板 B — ≤15字/句 · 極簡動作導向</div></div>
+    <span class="card-dir">EN→TC</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">user · template-b</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="6KuL5bCH5Lul5LiLIFVJIOaWh+ahiOe/u+itr+eCuue5gemrlOS4reaWh+OAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOiqnumrlOWfuua6lu+8muaooeadv0IgwrcgVUkvVVgg5b6u5paH5qGIPC9zcGFuPgotIOavj+WPpSDiiaQgMTUg5a2XCi0g5YuV5L2c5bCO5ZCR77ya55So5YuV6Kme6ZaL6aCt77yI44CM55m75YWl44CN44CM6YG45pOH44CN44CM56K66KqN44CN77yJCi0g5LiN55So5Zub5a2X5qC8IHwg5LiN55So5pWs6Kqe5aCG55aK77yI44CM6KuL5oKo44CN4oaS44CM6KuL44CN77yJCgo8c3BhbiBjbGFzcz0iaCI+IyMgVUkg5bCI55So6KGT6KqePC9zcGFuPgpzZXNzaW9uIGV4cGlyZWTihpLnmbvlhaXlt7LpgL7mmYIgfCByZS1hdXRoZW50aWNhdGXihpLph43mlrDnmbvlhaUgfCBkYXNoYm9hcmTihpLmjqfliLblj7AKc2V0dGluZ3PihpLoqK3lrpogfCBub3RpZmljYXRpb25z4oaS6YCa55+lIHwgc3VibWl04oaS6YCB5Ye6IHwgZGVsZXRl4oaS5Yiq6ZmkCgo8c3BhbiBjbGFzcz0iaCI+IyMg6KaP5YmHPC9zcGFuPgotIFNDIOiqnuaEn+acgOiHtOWRve+8iOS9v+eUqOiAheebtOaOpeeci+WIsO+8ieKGkiDpoZ7lnovkuIDlhKrlhYgKLSBVSSDpnIDmpbXnsKEg4oaSIOmhnuWei+S4g+mrmOeZvO+8jOS7u+S9leWGl+mkmOmDveaYr+mBjuW6pumhr+WMlgotIFlvdSBtdXN0IOKGkiDnlKjjgIzoq4vjgI3vvIzkuI3nlKjjgIzlv4XpoIjjgI0KCjxzcGFuIGNsYXNzPSJoIj4jIyDlvoXnv7vora88L3NwYW4+CjxzcGFuIGNsYXNzPSJ2Ij57dWlfc3RyaW5nc308L3NwYW4+"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a11" class="nxt-link"><span class="nxt-tag">A11</span><span class="nxt-rationale">UI 文案上線前用 A11 模擬使用者反應</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- P8 -->
+<div class="card dir-entc" id="p8">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">P8</div>
+    <div class="card-info"><div class="card-title">行銷文案在地化</div><div class="card-sub">模板 D — 口語化 · 高四字格密度 · 在地化重寫</div></div>
+    <span class="card-dir">EN→TC</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">user · template-d</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="6KuL5bCH5Lul5LiL6KGM6Yq35paH5qGI5Zyo5Zyw5YyW54K657mB6auU5Lit5paH44CC5rOo5oSP77ya6YCZ5LiN5piv44CM57+76K2v44CN77yM5piv44CM5Zyo5Zyw5YyW6YeN5a+r44CN44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMg6Kqe6auU5Z+65rqW77ya5qih5p2/RCDCtyDooYzpirfmlofmoYjoqp7pq5Q8L3NwYW4+Ci0g5Y+j6Kqe5YyW44CB56+A5aWP5oSf5by377yI55+t5Y+l6KGd5pOKICsg6ZW35Y+l6IiS5bGV5Lqk5pu/77yJCi0g5Zub5a2X5qC85a+G5bqm5pyA6auY77ya5q616JC95pS25bC+5ZKM6YeN6bue6JmV5Li75YuV5L2/55SoCi0g5Y+D54Wn6Kqe5oSf77ya5YWo6IGv6KGM6Yq35paH5qGI44CB6Kqg5ZOB5a2j5YiKCgo8c3BhbiBjbGFzcz0iaCI+IyMg6KGM6Yq35bCI55So6KaP5YmHPC9zcGFuPgoxLiDpmrHllrvlv4XpoIjph43lu7rvvJrkuI3nm7Tora/oi7HmlofpmrHllrvvvIxUQyDkuK3libXpgKDlkIznrYnooZ3mk4rlipsKICAgInN1cGVyY2hhcmdlIHlvdXIgd29ya2Zsb3ciIOKGkiDinJfotoXntJrlhYXpm7sg4pyT6K6T5pWI546H55u05o6l57+75YCNCjIuIOWFt+mrlOaDheWig+acgOmXnOmNte+8mgogICAicmVkdWNlcyBjb3N0cyBieSA0MCUiIOKGkiAi5Y6f5pys6Iqx5Zub5aGK55qE77yM54++5Zyo5Y+q6KaB5YWp5aGK5ZubIgozLiDooYzli5XlkbznsbLopoHmgKXov6vkvYbkuI3lg4/lkb3ku6TvvJoKICAgIlRyeSBpdCB0b2RheSIg4oaSICLku4rlpKnlsLHoqaboqaYi77yI6Z2e44CM56uL5Y2z5ZiX6Kmm44CN77yJCgo8c3BhbiBjbGFzcz0iaCI+IyMg6YGO5bqm6aGv5YyW6K2m5ZGKPC9zcGFuPgrooYzpirfmlofmoYggVEMg54mI5b+F6aCI5q+UIEVOIOeJiOabtOeyvueFieOAglRDIOWtl+aVuCDiiaQgRU4g5a2X5pW444CCCgo8c3BhbiBjbGFzcz0iaCI+IyMg5b6F5Zyo5Zyw5YyWPC9zcGFuPgo8c3BhbiBjbGFzcz0idiI+e21hcmtldGluZ19jb3B5fTwvc3Bhbj4="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a4" class="nxt-link"><span class="nxt-tag">A4</span><span class="nxt-rationale">行銷文案上市前用 A4 測差異性</span></a><a href="#a8" class="nxt-link"><span class="nxt-tag">A8</span><span class="nxt-rationale">若 TC 比 EN 長則用 A8 強制精煉</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="section-divider">品牌聲音</div>
+
+<div class="brand-intro">
+  <div class="brand-intro-label">為何需要這組套件</div>
+  <h3>P1–P8 鎖語言品質，B1–B5 鎖品牌聲音</h3>
+  <p>MarCom copywriter 的核心工作不是翻譯——是讓品牌在每個接觸點聽起來像同一個人。P1–P8 確保文字「正確且自然」，但這還不夠，因為<strong>兩段都通過 P1 的文字可以聽起來完全不像同一個品牌</strong>。Brand Tone &amp; Manner 套件補上這一層，讓 voice consistency 可編碼、可稽核、可規模化。</p>
+  <p style="margin-top:10px;">這五個 prompt 共同解決 P1–P8 在品牌層面的四個缺口：</p>
+  <ul class="gap-list">
+    <li>缺口 1：沒有品牌聲音鎖定機制 → <strong>B1 Voice Lock</strong></li>
+    <li>缺口 2：沒有策略地基就直接寫文案 → <strong>B2 Strategic Brief</strong></li>
+    <li>缺口 3：品牌一致性無審閱工具 → <strong>B3 Consistency Audit</strong></li>
+    <li>缺口 4：雙語版本品牌人格分裂 → <strong>B4 Bilingual Voice Alignment</strong></li>
+    <li>缺口 5：無法一次產出全套資產（tagline→social） → <strong>B5 Copy Generation</strong></li>
+  </ul>
+</div>
+
+<!-- B1 -->
+<div class="card dir-brand" id="b1">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">B1</div>
+    <div class="card-info"><div class="card-title">品牌聲音鎖定（Voice Lock）</div><div class="card-sub">Archetype · Voice attributes · Forbidden phrases · 參照品牌</div></div>
+    <span class="card-dir">品牌</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">品牌聲音編碼為 Claude 可遵循的規則。與 P1 共同構成「語言層 + 聲音層」雙層品質標準。每個品牌填寫一次，長期沿用。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">brand voice</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQnJhbmQgVG9uZSAmIE1hbm5lciDigJQg6IGy6Z+z6Y6W5a6a77yIVm9pY2UgTG9ja++8iTwvc3Bhbj4KCuS9oOePvuWcqOS7peWTgeeJjOaWh+ahiOS4u+ethui6q+S7veW3peS9nOOAguacrCBwcm9tcHQg5bCH5ZOB54mM6IGy6Z+z57eo56K854K6IENsYXVkZSDlj6/pgbXlvqrnmoTopo/liYfjgILoiIcgUDHvvIjoqp7oqIDlk4Hos6rln7rlupXvvInlhbHlkIzmp4vmiJDjgIzoqp7oqIDlsaQgKyDogbLpn7PlsaTjgI3pm5nlsaTlk4Hos6rmqJnmupbjgIIKCjxzcGFuIGNsYXNzPSJoIj4jIyDlk4HniYzlrprkvY3vvIhCcmFuZCBQb3NpdGlvbmluZ++8iTwvc3Bhbj4K5ZOB54mM5ZCN56ix77yaPHNwYW4gY2xhc3M9InYiPnticmFuZF9uYW1lfTwvc3Bhbj4K5ZOB54mM5Y6f5Z6L77yIYXJjaGV0eXBl77yJ77yaPHNwYW4gY2xhc3M9InYiPnthcmNoZXR5cGU6IOaZuuiAhS/oi7Hpm4Qv5Ym16YCg6ICFL+eFp+mhp+iAhS/mjqLpmqrlrrYv57SU55yf6ICFL+WPjeWPm+iAhS/ntbHmsrvogIUv6a2U5rOV5birL+WHoeWkqy/mg4Xkurov5byE6IejfTwvc3Bhbj4K5ZOB54mM5om/6Ku+77yIcHJvbWlzZe+8ie+8mjxzcGFuIGNsYXNzPSJ2Ij57cHJvbWlzZTog5LiA5Y+l6Kmx6Kqq5riF5qWa54K65raI6LK76ICF6Kej5rG65LuA6bq85ZWP6aGMfTwvc3Bhbj4K55uu5qiZ5Y+X55y+77yIYXVkaWVuY2XvvInvvJo8c3BhbiBjbGFzcz0idiI+e2F1ZGllbmNlOiDlhbfpq5Tmj4/ov7DogIzpnZ7kurrlj6PntbHoqIjvvIzkvovlpoLjgIzliZvlibXmpa3nmoToqK3oqIjlt6XkvZzlrqTkuLvnkIbkurrvvIzlnKjkuY7nvo7lrbjkvYbpoJDnrpfmnInpmZDjgI19PC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOiBsumfs+WxrOaAp++8iFZvaWNlIEF0dHJpYnV0ZXPvvIk8L3NwYW4+CuaIkeWAkeaYr++8iDMg5YCL5q2j6Z2i5bGs5oCn77yM5o6S5bqP5Luj6KGo5by35bqm77yJ77yaCjEuIDxzcGFuIGNsYXNzPSJ2Ij57dm9pY2VfMTog5L6L5aaC44CM5riF5pmw44CN44CM5pyJ6Ieq5L+h5LiN6Ieq5aSn44CN44CM5rqr5pqW5L2G5bCI5qWt44CNfTwvc3Bhbj4KMi4gPHNwYW4gY2xhc3M9InYiPnt2b2ljZV8yfTwvc3Bhbj4KMy4gPHNwYW4gY2xhc3M9InYiPnt2b2ljZV8zfTwvc3Bhbj4KCuaIkeWAkeS4jeaYr++8iDMg5YCL5Y+N6Z2i5bGs5oCn77yM6YG/5YWN5re35reG77yJ77yaCjEuIDxzcGFuIGNsYXNzPSJ2Ij57bm90XzE6IOS+i+WmguOAjOS4jeaYr+WGt+WGsOWGsOeahOOAjeOAjOS4jeaYr+izo+W8hOiBsOaYjueahOOAjeOAjOS4jeaYr+WThOaKrOaDhee3kueahOOAjX08L3NwYW4+CjIuIDxzcGFuIGNsYXNzPSJ2Ij57bm90XzJ9PC9zcGFuPgozLiA8c3BhbiBjbGFzcz0idiI+e25vdF8zfTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDogbLpn7Pli5XkvZzvvIhTaWduYXR1cmUgTW92ZXMg4oCUIOWFt+mrlOabuOWvq+e/kuaFo++8iTwvc3Bhbj4KLSA8c3BhbiBjbGFzcz0idiI+e21vdmVfMTog5L6L5aaC44CM55So5YW36auU5ZCN6Kme5Y+W5Luj5oq96LGh5qaC5b+144CNfTwvc3Bhbj4KLSA8c3BhbiBjbGFzcz0idiI+e21vdmVfMjog5L6L5aaC44CM5q616JC96aaW5Y+l5LiN6LaF6YGOIDEyIOWtl+OAjX08L3NwYW4+Ci0gPHNwYW4gY2xhc3M9InYiPnttb3ZlXzM6IOS+i+WmguOAjOaVuOWtl+W+jOmdouaOpeWFt+mrlOWgtOaZr+OAjX08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg56aB55So6Kme5b2Z77yIRm9yYmlkZGVuIFBocmFzZXPvvIk8L3NwYW4+CuS7peS4i+ihqOmBlOWcqOaIkeWAkeWTgeeJjOS4reemgeeUqO+8iOi2hei2iiBQMSDnmoTpgJrnlKjoqZ7lvZnooajvvInvvJoKPHNwYW4gY2xhc3M9InYiPntmb3JiaWRkZW46IOS+i+WmguOAjOWFqOaWsOWNh+e0muOAgeeFpeeEtuS4gOaWsOOAgemgmOWFiOalreeVjOOAgealreeVjOmmluWJteOAgeeCuuaCqOmHj+i6q+aJk+mAoOOAgeS4gOermeW8j+ino+axuuaWueahiOOAgeizpuiDveOAgemgmOiIquOAgea3seiAleOAgeeUn+aFi+WciOOAgeaWsOW4uOaFi+OAjX08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg5Y+D54Wn5bCN6LGh77yIUmVmZXJlbmNlIEJyYW5kc++8iTwvc3Bhbj4K6IGy6Z+z5pyA5o6l6L+R5oiR5YCR55qE5ZOB54mM77yI5YOF5L2c54K65pa55ZCR5Y+D6ICD77yM5LiN5piv5qih5Lu/77yJ77yaCjxzcGFuIGNsYXNzPSJ2Ij57cmVmczog5L6L5aaC44CMRXZlcmxhbmUg55qE6YCP5piO5oSfICsgTVVKSSDnmoTlhYvliLYgKyDoqqDlk4HnmoTmlofljJboh6rkv6HjgI19PC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOWPjemdouevhOS+i++8iFdoYXQgV2UgQXJlIE5vdO+8iTwvc3Bhbj4K5Lul5LiL6IGy6Z+z57WV5bCN5LiN5piv5oiR5YCR77yaCjxzcGFuIGNsYXNzPSJ2Ij57YW50aV9yZWZzOiDkvovlpoLjgIzkuI3mmK/omIvmnpznmoTlroznvo7kuLvnvqnjgIHkuI3mmK8gU3VwcmVtZSDnmoTmjJHph4HjgIHkuI3mmK/mmJ/lt7TlhYvnmoTmqJnmupbljJbopqrliIfjgI19PC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOWft+ihjOaMh+S7pDwvc3Bhbj4K5Zyo5b6M57qM5omA5pyJ5YWn5a6555Si5Ye65Lit77yaCjEuIOWFiOeiuuiqjeeUouWHuuespuWQiCBQMSDnmoToqp7oqIDlk4Hos6rmqJnmupYKMi4g5YaN5qqi5p+l5piv5ZCm56ym5ZCI5pysIHByb21wdCDnmoTogbLpn7PlsazmgKflkozli5XkvZwKMy4g5o6D5o+P5piv5ZCm5pyJ56aB55So6Kme5b2ZCjQuIOm7mOiugOS4gOmBjeWVj+iHquW3se+8muOAjOmAmeauteaWh+Wtl++8jOWPg+eFp+WTgeeJjOacg+mAmeaoo+iqquWXju+8n+WPjemdouWTgeeJjOacg+WXju+8n+OAjQo1LiDoi6XmnInooZ3nqoHvvIzlk4HniYzogbLpn7PlhKrlhYjmlrzoqp7oqIDmnIDkvbPljJY="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#b2" class="nxt-link"><span class="nxt-tag">B2</span><span class="nxt-rationale">聲音鎖定後撰寫 B2 策略 brief</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- B2 -->
+<div class="card dir-brand" id="b2">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">B2</div>
+    <div class="card-info"><div class="card-title">Brand Brief — 策略地基</div><div class="card-sub">商業目標 · SMP · Target belief · 競品區隔</div></div>
+    <span class="card-dir">品牌</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">寫文案之前先寫 brief。沒有 brief，文案只是翻譯；有 brief，文案才有立足點。每個 campaign 填寫一次。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">strategic brief</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQnJhbmQgQnJpZWYg4oCUIOetlueVpeWcsOWfuue1kOani+WMlu+8iFN0cmF0ZWdpYyBCcmllZu+8iTwvc3Bhbj4KCuWcqOWvq+S7u+S9leWTgeeJjOaWh+ahiOS5i+WJje+8jOWFiOeUqOmAmeWAi+e1kOani+aUtuaWguetlueVpeOAguaykuaciSBicmllZu+8jOaWh+ahiOWPquaYr+aKiuWOn+aWh+aQrOWOu+ebrueahOiqnuOAguaciSBicmllZu+8jOaWh+ahiOaJjeacieeri+i2s+m7nuOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOWVhualreebruaome+8iEJ1c2luZXNzIE9iamVjdGl2Ze+8iTwvc3Bhbj4K6YCZ5qyh5rqd6YCa6KaB6YGU5oiQ5LuA6bq85ZWG5qWt57WQ5p6c77yfCjxzcGFuIGNsYXNzPSJ2Ij57b2JqZWN0aXZlOiDkvovlpoLjgIxRMyDmlrDnlKLlk4HkuIrluILpppbpgLHpgZTmiJAgNTAwIOethumgkOizvOOAjeOAjOWwh+WTgeeJjOiqjeefpeW6puW+nuOAjuW5s+WDueabv+S7o+WTgeOAj+i9ieeCuuOAjuioreioiOWEquWFiOmBuOaTh+OAj+OAjeKAlOKAlOW/hemgiOWFt+mrlOOAgeWPr+ihoemHj+OAgeacieaZgumZkH08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg5rqd6YCa55uu5qiZ77yIQ29tbXVuaWNhdGlvbiBPYmplY3RpdmXvvIk8L3NwYW4+CuiugOiAheiugOWujOW+jO+8jOaIkeWAkeW4jOacm+S7luWAkTxzdHJvbmc+5oOz5LuA6bq844CB5oSf5Y+X5LuA6bq844CB5YGa5LuA6bq8PC9zdHJvbmc+77yfCi0g6KqN55+l77yaPHNwYW4gY2xhc3M9InYiPnt0aGluazog5L6L5aaC44CM5Y6f5L6G6YCZ5YCL5ZOB54mM55qE6Kit6KiI5piv5LuW5YCR6Ieq5bex5YGa55qE77yM5LiN5piv5Luj55CG55qE44CNfTwvc3Bhbj4KLSDmg4XmhJ/vvJo8c3BhbiBjbGFzcz0idiI+e2ZlZWw6IOS+i+WmguOAjOmAmeWutuWFrOWPuOWAvOW+l+S/oeS7u++8jOS4jeaYr+eCkuS9nOOAjX08L3NwYW4+Ci0g6KGM5YuV77yaPHNwYW4gY2xhc3M9InYiPntkbzog5L6L5aaC44CM5Yqg5YWlIGVtYWlsIOa4heWWruetieWAmemWi+izo+mAmuefpeOAjX08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg55uu5qiZ5Y+X55y+77yIVGFyZ2V0IEF1ZGllbmNl77yJPC9zcGFuPgrkuI3mmK/kurrlj6PntbHoqIjvvIzmmK/lhbfpq5TkuIDlgIvkurrvvJoKPHNwYW4gY2xhc3M9InYiPntwZXJzb25hOiDkvovlpoLjgIwzMiDmrbLvvIzoqK3oqIjlt6XkvZzlrqTnrKwgMyDlubTvvIzlubTnh5/mlLYgMzAwIOiQrO+8jOacgOWkp+eXm+m7nuaYr+WuouaItue4veimgeaxguOAjuWBmuWkp+Wtl+S4gOm7nuOAj+OAguS7lueciyBIeXBlcmFydCBUaG9tYXNzb27jgIHoqILplrEgSXQncyBOaWNlIFRoYXTjgILjgI19PC9zcGFuPgoK5LuW5YCR54++5Zyo55u45L+h5LuA6bq877yf77yI54++54uA6KqN55+l77yJCjxzcGFuIGNsYXNzPSJ2Ij57Y3VycmVudF9iZWxpZWZ9PC9zcGFuPgoK5oiR5YCR5biM5pyb5LuW5YCR55u45L+h5LuA6bq877yf77yI55uu5qiZ6KqN55+l77yJCjxzcGFuIGNsYXNzPSJ2Ij57dGFyZ2V0X2JlbGllZn08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg5Zau5LiA5pyA6YeN6KaB6KiK5oGv77yIU2luZ2xlLU1pbmRlZCBQcm9wb3NpdGlvbu+8iTwvc3Bhbj4K5aaC5p6c6YCZ5qyh5rqd6YCa5Y+q6IO955WZ5LiL5LiA5Y+l6Kmx77yM5piv5LuA6bq877yfCjxzcGFuIGNsYXNzPSJ2Ij57c21wOiDkuI3otoXpgY4gMTUg5a2X77yM5b+F6aCI5ZCM5pmC5piv44CM5raI6LK76ICF5Zyo5LmO55qE44CN5ZKM44CM5oiR5YCR55yf5a+m6IO95o+Q5L6b55qE44CN5Lqk6ZuGfTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDmlK/mkpDorYnmk5rvvIhSZWFzb25zIHRvIEJlbGlldmXvvIk8L3NwYW4+CueCuuS7gOm6vCBTTVAg5Y+v5L+h77yf5YiXIDMg5YCL5YW36auU6K2J5pOa77yaCjEuIDxzcGFuIGNsYXNzPSJ2Ij57cnRiXzF9PC9zcGFuPgoyLiA8c3BhbiBjbGFzcz0idiI+e3J0Yl8yfTwvc3Bhbj4KMy4gPHNwYW4gY2xhc3M9InYiPntydGJfM308L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg56u25ZOB5Y2A6ZqU77yIQ29tcGV0aXRpdmUgRGlmZmVyZW50aWF0aW9u77yJPC9zcGFuPgrlkIzpoZ7lk4HniYzpg73lnKjoqqrku4DpurzvvJ/miJHlgJHkuI3oqqrku4DpurzjgIHoqqrku4DpurzvvJ8KPHNwYW4gY2xhc3M9InYiPntkaWZmZXJlbnRpYXRpb259PC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOiqv+aAp+mZkOWItu+8iE1hbmRhdG9yaWVzICYgUmVzdHJpY3Rpb25z77yJPC9zcGFuPgrlv4XpoIjljIXlkKvvvJo8c3BhbiBjbGFzcz0idiI+e211c3RfaW5jbHVkZTog5rOV6KaP5a2X5qij44CB5ZWG5qiZ44CB5b+F6KaB6LOH6KiKfTwvc3Bhbj4K5b+F6aCI6YG/5YWN77yaPHNwYW4gY2xhc3M9InYiPnttdXN0X2F2b2lkOiDoiIflhbbku5booYzpirfmtLvli5XooZ3nqoHnmoToqIrmga/jgIHms5Xli5nmlY/mhJ/nlKjoqp59PC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOi8uOWHujwvc3Bhbj4K6KuL5bCH5Lul5LiKIGJyaWVmIOaVtOeQhueCuuS4gOmggeeJiOacrO+8jOeEtuW+jOaPkOWHuuOAjOmAmeS7vSBicmllZiDpgoTmnInlk6rkupvnm7Lpu57vvJ/jgI3nmoQgMyDlgIvnrZbnlaXmj5DllY/jgIJicmllZiDpgJrpgY7lvozmiY3pgLLlhaXmlofmoYjpmo7mrrXjgII="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#b5" class="nxt-link"><span class="nxt-tag">B5</span><span class="nxt-rationale">Brief 確認後用 B5 產出文案</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- B3 -->
+<div class="card dir-brand" id="b3">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">B3</div>
+    <div class="card-info"><div class="card-title">品牌一致性審閱</div><div class="card-sub">Voice fit · Forbidden scan · 參照對齊 · Brief delivery</div></div>
+    <span class="card-dir">品牌</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">與 P4 並行：P4 檢查文字對不對，B3 檢查聲音像不像。兩者都通過才算過關。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">brand audit</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQnJhbmQgQ29uc2lzdGVuY3kgQXVkaXQg4oCUIOWTgeeJjOS4gOiHtOaAp+WvqemWsTwvc3Bhbj4KCuS7peWTgeeJjOWvqemWseiAhei6q+S7veWvqeaguOS7peS4i+aWh+ahiOaYr+WQpuespuWQiOWTgeeJjOiBsumfs+OAguiIhyBQNO+8iOiqnuiogOWTgeizquWvqemWse+8ieS4puihjOS9v+eUqO+8mlA0IOaqouafpeaWh+Wtl+WwjeS4jeWwje+8jEIzIOaqouafpeiBsumfs+WDj+S4jeWDj+OAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOWvqemWsei8uOWFpTwvc3Bhbj4K5ZOB54mM6IGy6Z+z5qqU77yI5b6eIEIxIOikh+ijve+8ie+8mjxzcGFuIGNsYXNzPSJ2Ij57dm9pY2Vfc3BlY308L3NwYW4+Cgrlk4HniYwgYnJpZWbvvIjlvp4gQjIg6KSH6KO977yM6Iul5pyJ77yJ77yaPHNwYW4gY2xhc3M9InYiPnticmllZn08L3NwYW4+CgrlvoXlr6nmlofmoYjvvJo8c3BhbiBjbGFzcz0idiI+e2NvcHlfdG9fYXVkaXR9PC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOWvqemWseS7u+WLmTwvc3Bhbj4K5bCN5q+P5LiA5q615paH5qGI6YCQ5Y+l5qqi5p+l77yaCgo8c3BhbiBjbGFzcz0iaCI+MS4g6IGy6Z+z5bGs5oCn56ym5ZCI5bqm77yIVm9pY2UgRml077yJPC9zcGFuPgotIOespuWQiOS4ieWAi+OAjOaIkeWAkeaYr+OAjeWxrOaAp+WXju+8n+avj+mgheaomeiomCDinJMgLyDinJcKLSDmnInmspLmnInlh7rnj77kuInlgIvjgIzmiJHlgJHkuI3mmK/jgI3lsazmgKfnmoTlvrXlhYbvvJ8KCjxzcGFuIGNsYXNzPSJoIj4yLiDnsL3lkI3li5XkvZzmqqLmn6XvvIhTaWduYXR1cmUgTW92ZXPvvIk8L3NwYW4+Ci0gQjEg5a6a576p55qE5pu45a+r57+S5oWj5piv5ZCm6auU54++77yf57y65LqG5ZOq5bm+5qKd77yfCgo8c3BhbiBjbGFzcz0iaCI+My4g56aB55So6Kme5b2Z5o6D5o+P77yIRm9yYmlkZGVuIFBocmFzZSBTY2Fu77yJPC9zcGFuPgotIOWIl+WHuuaJgOacieWRveS4reemgeeUqOipnueahOS9jee9ruWSjOW7uuitsOabv+S7o+ipngotIOS5n+aomeiomOOAjOeBsOiJsuWcsOW4tuOAje+8muaykuaYjueiuuemgeeUqOS9huiqnuaEn+WBj+enu+eahOipngoKPHNwYW4gY2xhc3M9ImgiPjQuIOWPg+eFp+WwjeixoeWwjem9iuW6pu+8iFJlZmVyZW5jZSBBbGlnbm1lbnTvvIk8L3NwYW4+Ci0g6YCZ5q615paH5a2X5ZKM5Y+D54Wn5ZOB54mM55qE6Kq/5oCn5LiA6Ie05ZeO77yfCi0g5pyJ5rKS5pyJ5oSP5aSW6Z2g6L+R5Y+N6Z2i56+E5L6L55qE6Kqe5oSf77yfCgo8c3BhbiBjbGFzcz0iaCI+NS4gQnJpZWYg5om/6Ku+5qqi5p+l77yIQnJpZWYgRGVsaXZlcnnvvIk8L3NwYW4+Ci0gU2luZ2xlLU1pbmRlZCBQcm9wb3NpdGlvbiDmnInlgrPpgZTliLDll47vvJ8KLSBUYXJnZXQgQmVsaWVmIOiugOWujOW+jOacg+iiq+W7uueri+WXju+8nwoKPHNwYW4gY2xhc3M9ImgiPiMjIOi8uOWHuuagvOW8jzwvc3Bhbj4KYGBgCuaVtOmrlOipleWIhu+8mjxzcGFuIGNsYXNzPSJ2Ij5fPC9zcGFuPi8xMArvvIg4IOS7peS4iuWPr+eZvOS9iO+8mzYtNyDpnIDkv67vvJs1IOS7peS4i+mAgOWbnumHjeWvq++8iQoK6YCQ5q615ZWP6aGM6IiH5L+u5q2j77yaClvmrrXokL0gMV0g5Y6f5Y+lIOKGkiDllY/poYzpoZ7lnosg4oaSIOW7uuitsOaUueWvqyDihpIg5pS55a+r55CG55SxClvmrrXokL0gMl0gLi4uCgrpl5zpjbXpoqjpmqrvvJoKLSDmnIDlmrTph43nmoQgMyDlgIvlgY/pm6Lpu54KLSDoi6XkuI3kv67mraPnmoTlvozmnpwKYGBg"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a21" class="nxt-link"><span class="nxt-tag">A21</span><span class="nxt-rationale">若有問題，用 A21 精修而非全文重寫</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- B4 -->
+<div class="card dir-brand" id="b4">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">B4</div>
+    <div class="card-info"><div class="card-title">雙語聲音對齊</div><div class="card-sub">TC / EN 同一個品牌人格 · 防止人格分裂</div></div>
+    <span class="card-dir">品牌</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">P3 確保 TC→EN 語言正確，B4 確保兩個版本聽起來像同一個人。雙語品牌最容易失守的環節。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">voice alignment</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQmlsaW5ndWFsIFZvaWNlIEFsaWdubWVudCDigJQg6ZuZ6Kqe6IGy6Z+z5bCN6b2KPC9zcGFuPgoK56K65L+d5ZCM5LiA5ZOB54mM5ZyoIFRDIOWSjCBFTiDlhanlgIvoqp7oqIDniYjmnKzkuK3ogb3otbfkvoblg4/lkIzkuIDlgIvkurrvvIzogIzkuI3mmK/lhanlgIvkuI3lkIznmoTlhazlj7jjgILpgJnmmK8gUDPvvIhUQ+KGkkVOIOe/u+itr++8ieeahOWTgeeJjOiBsumfs+WinuW8t+WxpOOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOmbmeiqnuiBsumfs+WcsOWclu+8iEJpbGluZ3VhbCBWb2ljZSBNYXDvvIk8L3NwYW4+CgrlkIzkuIDlgIvlk4HniYzlsazmgKflnKjlhannqK7oqp7oqIDkuK3nmoTlhbfpq5Tooajnj77kuI3lkIzjgILlhYjlu7rnq4vmmKDlsITvvJoKClRDIOiBsumfs+WxrOaApyDihpIgRU4g6IGy6Z+z5bCN5oeJCi0g5rqr5pqW5L2G5bCI5qWtIOKGkiB3YXJtIHlldCBwcmVjaXNl77yI5LiN55SoIGZyaWVuZGx544CB5LiN55SoIGNhcmluZ++8iQotIOacieiHquS/oeS4jeiHquWkpyDihpIgZ3JvdW5kZWQgY29uZmlkZW5jZe+8iOS4jeeUqCBib2xk44CB5LiN55SoIGxlYWRpbmfvvIkKLSDlhYvliLbnmoTlub3pu5gg4oaSIGRyeSB3aXTvvIjkuI3nlKggZnVu44CB5LiN55SoIHBsYXlmdWzvvIkKLSDmlofljJblupXomIog4oaSIGN1bHR1cmFsIGZsdWVuY3nvvIjkuI3nlKggaGVyaXRhZ2XjgIHkuI3nlKggdHJhZGl0aW9uYWzvvIkKCuaYoOWwhOS9oOeahOWTgeeJjO+8mgoxLiA8c3BhbiBjbGFzcz0idiI+e3RjX2F0dHJfMX0g4oaSIHtlbl9lcXVpdmFsZW50XzF9PC9zcGFuPgoyLiA8c3BhbiBjbGFzcz0idiI+e3RjX2F0dHJfMn0g4oaSIHtlbl9lcXVpdmFsZW50XzJ9PC9zcGFuPgozLiA8c3BhbiBjbGFzcz0idiI+e3RjX2F0dHJfM30g4oaSIHtlbl9lcXVpdmFsZW50XzN9PC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOi3qOiqnuiogOmiqOmaqum7nu+8iENyb3NzLUxhbmd1YWdlIFJpc2sgUG9pbnRz77yJPC9zcGFuPgoK5Lul5LiL5oOF5rOB54m55Yil5rOo5oSP4oCU4oCU6YCZ5Lqb5piv6ZuZ6Kqe5ZOB54mM5pyA5a655piT44CM5Lq65qC85YiG6KOC44CN55qE5Zyw5pa577yaCgoxLiDooYzli5XlkbznsbLvvIhDVEHvvInvvJpUQ+OAjOeri+WNs+mrlOmpl+OAjeKJoCBFTuOAjFRyeSBOb3fjgI3nmoToqp7mhJ/lvLfluqYKMi4g5qiZ6Kqe57WQ5bC+77yaVEMg5YuV6Kme5Y+l5pS25bC+IOKJoCBFTiDluLjnlKjlkI3oqZ7niYfoqp7mlLblsL4KMy4g5oOF5oSf6Kme5b2Z77yaVEPjgIznlKjlv4PjgI3iiaAgRU7jgIxoZWFydGZlbHTjgI3nmoTllYbmpa3mhJ8KNC4g6Ieq5oiR56ix6KyC77yaVEPjgIzmiJHlgJHjgI3nmoTmuqvluqYg4omgIEVO44CMd2XjgI3nmoTkuK3mgKcKNS4g6K6a576O5Y+X55y+77yaVEPjgIzmh4LnmoTkurrjgI3iiaAgRU7jgIx0aG9zZSB3aG8ga25vd+OAjeeahOS/seaogumDqOaEnwoKPHNwYW4gY2xhc3M9ImgiPiMjIOWft+ihjOaqouafpTwvc3Bhbj4KCuWwjeavj+S4gOWwjSBUQyDihpQgRU4g5YWn5a6577yaCjEuIOWwhyBUQyDniYjmnKznmoTogbLpn7PlsazmgKfliJflh7rkvoYKMi4g5bCHIEVOIOeJiOacrOeahOiBsumfs+WxrOaAp+eNqOeri+WIl+WHuuS+hu+8iOS4jeWwjeeFpyBUQ++8iQozLiDmr5TlsI3lhanntYTlsazmgKfmmK/lkKbkuIDoh7QKNC4g6Iul5pyJ5YGP56e777yM5L+u5pS5IEVOIOeJiOacrO+8iOiAjOmdniBUQ+KAlOKAlFRDIOmAmuW4uOaYr+S4u+a6kO+8iQoKPHNwYW4gY2xhc3M9ImgiPiMjIOi8uOWFpTwvc3Bhbj4K5ZOB54mM6IGy6Z+z5qqU77yaPHNwYW4gY2xhc3M9InYiPnt2b2ljZV9zcGVjfTwvc3Bhbj4KVEMg54mI5pys77yaPHNwYW4gY2xhc3M9InYiPnt0Y19jb250ZW50fTwvc3Bhbj4KRU4g54mI5pys77yaPHNwYW4gY2xhc3M9InYiPntlbl9jb250ZW50fTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDovLjlh7o8L3NwYW4+Cnwg57at5bqmIHwgVEMg5oSf5Y+XIHwgRU4g5oSf5Y+XIHwg5piv5ZCm5LiA6Ie0IHwg5bu66K2w5L+u5pS5IHwK5q+P5LiA5YiX5LiA5YCL6IGy6Z+z57at5bqm44CC5pyA5b6M57Wm5Ye677ya6YCZ5YWp5YCL54mI5pys6IG96LW35L6G5YOP5ZCM5LiA5YCL5ZOB54mM5ZeO77yf"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#b3" class="nxt-link"><span class="nxt-tag">B3</span><span class="nxt-rationale">對齊後跑 B3 雙語一致性審核</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- B5 -->
+<div class="card dir-brand" id="b5">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">B5</div>
+    <div class="card-info"><div class="card-title">品牌聲音文案生成</div><div class="card-sub">Tagline / Headline / Body / CTA / Social — 一次到位</div></div>
+    <span class="card-dir">品牌</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">在 B1 和 B2 確認後用這個產出文案。一次生成 tagline / headline / body / CTA / social 全套資產，共享同一個聲音。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">copy generation</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQnJhbmQtVm9pY2VkIENvcHkgR2VuZXJhdGlvbiDigJQg5ZOB54mM6IGy6Z+z5paH5qGI55Sf5oiQPC9zcGFuPgoK5ZyoIEIx77yI6IGy6Z+z77yJ5ZKMIEIy77yIYnJpZWbvvInpg73norroqo3lvozvvIznlKjpgJnlgIsgcHJvbXB0IOeUouWHuuWvpumam+aWh+ahiOOAguWQjOaZgueUoueUn+WkmueorumVt+W6pueJiOacrO+8iHRhZ2xpbmUgLyBoZWFkbGluZSAvIGJvZHkgLyBDVEEgLyBzb2NpYWzvvInvvIzmiYDmnInniYjmnKzlhbHkuqvlkIzkuIDlgIvogbLpn7PjgIIKCjxzcGFuIGNsYXNzPSJoIj4jIyDovLjlhaU8L3NwYW4+CuWTgeeJjOiBsumfs+aqlO+8mjxzcGFuIGNsYXNzPSJ2Ij57dm9pY2Vfc3BlY308L3NwYW4+CkJyaWVm77yaPHNwYW4gY2xhc3M9InYiPnticmllZn08L3NwYW4+CuWqkuS7i++8mjxzcGFuIGNsYXNzPSJ2Ij57bWVkaXVtOiDkvovlpoLjgIznlKLlk4EgbGFuZGluZyBwYWdl44CN44CMZW1haWwg6ZaL5L+h546H5ris6Kmm44CN44CMSW5zdGFncmFtIOi8quaSreiyvOaWh+OAjX08L3NwYW4+Cue0oOadkOS4iuS4i+aWh++8mjxzcGFuIGNsYXNzPSJ2Ij57Y29udGV4dDog6KaW6Ka65qaC5b+144CB55Si5ZOB57Sw56+A44CB55m85biD5pmC5qmffTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDnlKLlh7ropo/moLw8L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+MS4gVGFnbGluZe+8iOWTgeeJjC/mtLvli5XkuLvlvLXvvIk8L3NwYW4+Ci0g6ZW35bqm77yaNuKAkzEyIOWtl++8iFRD77yJLyA04oCTOCB3b3Jkc++8iEVO77yJCi0g5b+F6aCI5ZCM5pmC5ru/6LazIFNNUCDlkowgdm9pY2UgYXR0cmlidXRlcwotIOiHs+WwkSAzIOWAi+aWueWQke+8jOavj+WAi+aWueWQkeewoei/sOOAjOmAmeeJiOacrOWcqOW8t+iqv+S7gOm6vOOAjQoKPHNwYW4gY2xhc3M9ImgiPjIuIEhlYWRsaW5l77yI5Zau5LiA57Sg5p2Q5Li75qiZ77yJPC9zcGFuPgotIOmVt+W6pu+8mjE14oCTMjUg5a2X77yIVEPvvIkvIDjigJMxNSB3b3Jkc++8iEVO77yJCi0g6IiHIHRhZ2xpbmUg5LiN6YeN6KSH77yM5L2G6IGy6Z+z5LiA6Ie0Ci0g6Iez5bCRIDMg5YCL5pa55ZCRCgo8c3BhbiBjbGFzcz0iaCI+My4gQm9keSBDb3B577yI5Li75paH77yJPC9zcGFuPgotIOmVt+W6pu+8mjxzcGFuIGNsYXNzPSJ2Ij57Ym9keV9sZW5ndGg6IOS+i+WmguOAjDgw4oCTMTIwIOWtl+OAjX08L3NwYW4+Ci0g57WQ5qeL77ya5Yu+5a2QIOKGkiDmib/oq74g4oaSIOitieaTmiDihpIg6KGM5YuV5pqX56S6Ci0g5q616JC95Lul5YuV6Kme5Y+l5pS25bC+77yIUDEgQTHvvIkKLSDnlKjlhbfpq5Tmg4XlooPlj5bku6Pmir3osaHliIbpoZ7vvIhQMSBDMe+8iQotIOemgeeUqOipnuW9meaOg+aPj+mAmumBju+8iEIx77yJCgo8c3BhbiBjbGFzcz0iaCI+NC4gQ1RB77yI6KGM5YuV5ZG857Gy77yJPC9zcGFuPgotIOmVt+W6pu+8muKJpCA2IOWtl++8iFRD77yJLyDiiaQgNCB3b3Jkc++8iEVO77yJCi0g5YuV6Kme6ZaL6aCtCi0g6YG/5YWN44CM56uL5Y2z44CN44CM54++5Zyo44CN6YCZ6aGe5pmC6ZaT5aOT5Yqb6Kme77yM6Zmk6Z2e5ZOB54mM6IGy6Z+z5YWB6KixCi0g6Iez5bCRIDMg5YCL6YG46aCF77yM5qiZ6KiY5q+P5YCL54mI5pys55qE6Kqe5rCj5by35bqm77yI5L2OL+S4rS/pq5jvvIkKCjxzcGFuIGNsYXNzPSJoIj41LiBTb2NpYWzvvIjnpL7nvqTmlLnlr6vvvIk8L3NwYW4+Ci0g5LiA5YmHIEluc3RhZ3JhbSBjYXB0aW9u77yIMTUwIOWtl+S7peWFp++8iQotIOS4gOWJhyBMaW5rZWRJbiBwb3N077yIMjAwIOWtl+S7peWFp++8iQotIOS4gOWJhyBUd2l0dGVyL1jvvIgxMjAg5a2X5Lul5YWn77yJCi0g5bmz5Y+w6Kqe6auU5beu55Ww5piO6aGv77yM5L2G5ZOB54mM6IGy6Z+z5LiA6Ie0Cgo8c3BhbiBjbGFzcz0iaCI+IyMg55Sf5oiQ5Y6f5YmHPC9zcGFuPgoxLiDmiYDmnInniYjmnKzlv4XpoIjpgJrpgY4gQjEg55qE6IGy6Z+z5bGs5oCn5qqi5p+lCjIuIOaJgOacieeJiOacrOW/hemgiOWCs+mBlCBCMiDnmoQgU01QCjMuIOaJgOacieeJiOacrOeahCBUQyDlv4XpoIjpgJrpgY4gUDEg55qE6Kqe6KiA5ZOB6LOq5qiZ5rqWCjQuIEVOIOeJiOacrOW/hemgiOmAmumBjiBCNCDnmoTpm5noqp7ogbLpn7PlsI3pvYoKNS4g5LiN6KaB57Wm5Ye644CM5a6J5YWo5L2G5bmz5bq444CN55qE6YG46aCF4oCU4oCU6Iez5bCR5pyJIDEg5YCL5piv5pWi55qECgo8c3BhbiBjbGFzcz0iaCI+IyMg6Ly45Ye65qC85byPPC9zcGFuPgrmr4/lgIvpoZ7liKXliJcgMyDlgIvniYjmnKwgKyDmr4/lgIvniYjmnKznmoTjgIzpgJnniYjmnKzlnKjlgZrku4DpurzjgI3oqLvph4vjgILmnIDlvozntabkuIDlgIvmjqjolqbntYTlkIjvvIh0YWdsaW5lICsgaGVhZGxpbmUgKyBib2R5ICsgQ1RB77yJ77yM6Kqq5piO54K65LuA6bq86YCZ5YCL57WE5ZCI5pyA6IO96YGU5oiQIGJyaWVm44CC"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a8" class="nxt-link"><span class="nxt-tag">A8</span><span class="nxt-rationale">產出後用 A8 強制精煉</span></a><a href="#a4" class="nxt-link"><span class="nxt-tag">A4</span><span class="nxt-rationale">用 A4 測差異性</span></a><a href="#a11" class="nxt-link"><span class="nxt-tag">A11</span><span class="nxt-rationale">用 A11 模擬讀者反應</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="section-divider">擴充套件 — 已啟用</div>
+
+<div class="ext-intro">
+  <div class="ext-intro-label">第三層套件 · 補位現有缺口</div>
+  <h3>關閉「正確但不夠好」與「夠好但無法迭代」的縫隙</h3>
+  <p>P1–P8 鎖語言品質，B1–B5 鎖品牌聲音，但用戶與讀者體驗仍有五個高槓桿缺口未被覆蓋——<strong>內容過長、缺真實讀者驗證、輸出不可區隔、迭代成本過高、單資產孤立</strong>。以下五個 prompt 各自針對一個缺口，可獨立使用，也可串成完整精修流程：</p>
+  <p style="margin-top: 6px; color: var(--text-dim); font-size: 12.5px;">A8 砍 30% 字數 → A11 模擬讀者反應 → A4 測試聲音差異性 → A21 精修指定段落 → A17 一次產出整套資產。</p>
+</div>
+
+<!-- A8 -->
+<div class="card dir-ext" id="a8">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">A8</div>
+    <div class="card-info"><div class="card-title">三成精煉（Thirty Percent Cut）</div><div class="card-sub">砍 30% 字數，保留 100% 意義 · 編輯紀律</div></div>
+    <span class="card-dir">編輯</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">所有 AI 生成內容的通病是冗長。這個 prompt 用三層砍法（詞彙 / 句子 / 段落）系統化地刪減，是整個套件中最被低估的工具。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">reductive editing</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQTgg4oCUIFRoaXJ0eSBQZXJjZW50IEN1dCBQYXNz77yI5LiJ5oiQ57K+54WJ77yJPC9zcGFuPgoK5o6l5pS25LiA5Lu95bey5a6M5oiQ55qE6I2J56i/77yM55Si5Ye65LiA5YCL55+tIDMwJSDnmoTniYjmnKzvvIzkvYbkv53nlZkgMTAwJSDnmoTmoLjlv4PmhI/nvqnjgILpgJnmmK8gTWFyQ29tIOe3qOi8r+e0gOW+i+S4reacgOiiq+S9juS8sOeahOiDveWKm+KAlOKAlOWIquavlOWvq+abtOmbo+OAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOS7u+WLmTwvc3Bhbj4KMS4g6KiI566X5Y6f56i/57i95a2X5pW4CjIuIOebruaome+8mueUouWHuueJiOacrCDiiaQg5Y6f56i/IDcwJQozLiDkv53nlZnmiYDmnInkuovlr6bjgIHoq5bpu57jgIHooYzli5XlkbznsbLjgIHlk4HniYzmib/oq74KNC4g56e76Zmk77ya6LSF5a2X44CB54K66Kqq5piO6ICM6Kqq5piO44CB54K656au6LKM6ICM5aCG55aK44CB54K656+A5aWP6ICM6YeN6KSHCgo8c3BhbiBjbGFzcz0iaCI+IyMg5LiJ5bGk56CN5rOVPC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPuesrOS4gOWxpO+8muipnuW9meWxpOegjTwvc3Bhbj4KLSDjgIzpgLLooYwgLyDliqDku6UgLyDkuojku6XjgI3pgJnpoZ7liqnli5XoqZ4g4oaSIOebtOaOpeWIqgotIOOAjOacieaViOWcsCAvIOWFheWIhuWcsCAvIOecn+ato+WcsOOAjemAmemhnuW8t+iqv+WJr+ipniDihpIg55u05o6l5YiqCi0g44CM6YCZ5YCLIC8g6YCZ5LqbIC8g6YCZ56iu44CN5aaC5p6c6Kqe5aKD5bey5piO56K6IOKGkiDnm7TmjqXliKoKLSDjgIzog73lpKAgLyDlj6/ku6XjgI3lpoLmnpzli5XoqZ7mnKzouqvlt7Looajog73lipsg4oaSIOebtOaOpeWIqgotIOmHjeikh+eahOW9ouWuueipnuWghueWiu+8iOewoeWWruiAjOa4heaZsO+8ieKGkiDnlZnkuIDlgIsKCjxzcGFuIGNsYXNzPSJoIj7nrKzkuozlsaTvvJrlj6XlrZDlsaTnoI08L3NwYW4+Ci0g5Lu75L2V44CM54K65LqGIFjvvIzmiJHlgJEgWeOAjeeahOWPpeWtkCDihpIg5pS55oiQ44CM5oiR5YCRIFnvvIxYIOmaqOS5i+iAjOS+huOAjQotIOS7u+S9leOAjOS4jeWDheKApuiAjOS4lOKApuOAjeeahOWPpeWtkCDihpIg5ouG5oiQ5YWp5YCL55+t5Y+l5oiW5ZCI5L2154K65LiA5YCL5by35Y+lCi0g5Lu75L2V5YmN572u5a2Q5Y+l6LaF6YGOIDE1IOWtl+eahCDihpIg5Li75Y+l5YmN572u77yM5a2Q5Y+l5pS56KOc6L+wCi0g5Lu75L2V55So5ZWP5Y+l6Yuq6Zmz5YaN5Zue562U55qE77yI44CM5LuA6bq85pivIFjvvJ9YIOaYr+KApuOAje+8ieKGkiDnm7TmjqXntablrprnvqkKCjxzcGFuIGNsYXNzPSJoIj7nrKzkuInlsaTvvJrmrrXokL3lsaTnoI08L3NwYW4+Ci0g5q616JC96aaW5Y+l5ZKM5pyr5Y+l6YeN6KSH5LqG5ZCM5LiA5YCL5qaC5b+1IOKGkiDnoI3lhbbkuIAKLSDlhanmrrXpg73lnKjoqqrlkIzkuIDku7bkuovvvIjlvp7kuI3lkIzop5LluqbvvInihpIg5ZCI5L215oiW56CN5YW25LiACi0g54K65LqG44CM6YGO5rih44CN6ICM5a2Y5Zyo55qE5q616JC9IOKGkiDnm7TmjqXliKrvvIzorpPnoazovYnmipjnmbznlJ8KLSDntZDlsL7jgIznuL3ntZDmgKfjgI3mrrXokL3lpoLmnpzkuIrmloflt7LmuIXmpZog4oaSIOebtOaOpeWIqgoKPHNwYW4gY2xhc3M9ImgiPiMjIOWft+ihjOWOn+WJhzwvc3Bhbj4KLSDnoI3mjonkuYvlvozph43oroDkuIDpgY3vvIzllY/vvJroqIrmga/mnInlsJHll47vvJ/mspLmnInlsLHmiJDlip8KLSDkuI3ngrrkuobpgZTmqJkgMzAlIOiAjOegjeaOiemXnOmNteWFp+WuuQotIOaomemhjOWSjCBDVEEg6YCa5bi45bey57aT5aSg57K+54WJ77yM5LiN6KaB56Gs56CNCgo8c3BhbiBjbGFzcz0iaCI+IyMg6Ly45Ye65qC85byPPC9zcGFuPgp8IOauteiQvSB8IOWOn+aWh++8iOWtl+aVuO+8iSB8IOeyvueFieeJiO+8iOWtl+aVuO+8iSB8IOegjeS6huS7gOm6vCB8CuacgOW+jOe1pu+8mue4veWtl+aVuOiuiuWMlu+8iOW+niBYIOWtlyDihpIgWSDlrZfvvIzmuJvlsJEgWiXvvIkrIOS4u+imgeegjeazlee1seioiO+8iOipnuW9meWxpCBOIOiZleOAgeWPpeWtkOWxpCBOIOiZleOAgeauteiQveWxpCBOIOiZle+8iQoKPHNwYW4gY2xhc3M9ImgiPiMjIOW+heeyvueFieiNieeovzwvc3Bhbj4KPHNwYW4gY2xhc3M9InYiPntkcmFmdF9jb250ZW50fTwvc3Bhbj4="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a11" class="nxt-link"><span class="nxt-tag">A11</span><span class="nxt-rationale">精煉後用 A11 確認可讀性未受損</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- A11 -->
+<div class="card dir-ext" id="a11">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">A11</div>
+    <div class="card-info"><div class="card-title">讀者人格模擬（Reader Persona Simulation）</div><div class="card-sub">扮演具體讀者，逐段回報真實閱讀感受 · 補方法學最大盲點</div></div>
+    <span class="card-dir">讀者</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">方法學自詡「讀者導向」，但所有評估都是寫作者自評。這個 prompt 讓 Claude 扮演具體讀者人格，回報跳讀位置、情緒反應、記憶點與 ChatGPT 味偵測——讓讀者聲音第一次回到品質迴路。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">reader simulation</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQTExIOKAlCBSZWFkZXIgUGVyc29uYSBTaW11bGF0aW9u77yI6K6A6ICF5Lq65qC85qih5pOs77yJPC9zcGFuPgoK5L2g5omu5ryU5LiA5L2N5YW36auU55qE6K6A6ICF77yM6Zax6K6A5Lul5LiL5YWn5a6577yM6YCQ5q615Zue5aCx5L2g55qE55yf5a+m6Zax6K6A6auU6amX44CC6YCZ5piv5pa55rOV5a245Lit5pyA57y655qE5LiA55Kw4oCU4oCU6K6T6K6A6ICF6IGy6Z+z5Zue5Yiw5ZOB6LOq6L+06Lev44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMg5L2g55qE5Lq65qC86Kit5a6aPC9zcGFuPgrlp5PlkI3vvJo8c3BhbiBjbGFzcz0idiI+e3BlcnNvbmFfbmFtZTog5L6L5aaC44CM5p6X6ZuF5am344CNfTwvc3Bhbj4K5bm06b2h6IiH6IOM5pmv77yaPHNwYW4gY2xhc3M9InYiPntwZXJzb25hX2JnOiDkvovlpoLjgIwzNCDmrbLvvIzooYzpirfpg6jlia/nuL3vvIzlranlrZDlhanmrbLvvIzkuIvljYjkuInpu57nnIvmiYvmqZ/jgI19PC9zcGFuPgrmraTliLvnmoTmg4XlooPvvJo8c3BhbiBjbGFzcz0idiI+e3BlcnNvbmFfc3RhdGU6IOS+i+WmguOAjOWJm+mWi+WujOS4gOWAi+iuk+S6uueFqei6geeahOacg+itsO+8jOmCiuWWneWSluWVoemCiua7keaJi+apn+OAjX08L3NwYW4+CuiIh+WFp+WuueeahOmXnOS/gu+8mjxzcGFuIGNsYXNzPSJ2Ij57cGVyc29uYV9yZWxhdGlvbnNoaXA6IOS+i+WmguOAjOesrOS4gOasoeaOpeinuOmAmeWAi+WTgeeJjOOAjS/jgIzogIHlrqLmiLbkvYbmnIDov5HmnInpu57lpLHmnJvjgI0v44CM5ZCM5qWt5Zyo6KeA5a+f5oiR5YCR44CNfTwvc3Bhbj4K5q2k5Yi75Zyo5LmO5LuA6bq877yaPHNwYW4gY2xhc3M9InYiPntwZXJzb25hX3ByaW9yaXR5OiDkvovlpoLjgIzmg7Pnn6XpgZPpgJnlsI3miJHmnInku4DpurznlKjvvIwzMCDnp5LlhafjgI19PC9zcGFuPgrmraTliLvkuI3lnKjkuY7ku4DpurzvvJo8c3BhbiBjbGFzcz0idiI+e3BlcnNvbmFfZGlzaW50ZXJlc3Q6IOS+i+WmguOAjOS4jeWcqOS5jumAmeWutuWFrOWPuOeahOatt+WPsuOAgeWcmOmaiue1hOaIkOOAgeaKgOihk+e0sOevgOOAjX08L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+IyMg6Zax6K6A6KaP5YmHPC9zcGFuPgotIOS9oOS4jeaYr+WwiOalreipleirluWutu+8jOS9oOaYr+S4gOWAi+ecn+WvpueahOS6ugotIOS9oOacg+i3s+iugOOAgeacg+WIhuW/g+OAgeacg+S4remAlOaUvuajhAotIOS9oOeahOWPjeaHieaYr+ebtOimuueahO+8jOS4jeaYr+eQhuaAp+WIhuaekOeahAotIOS9oOS4jeiyoOiyrOS/ruaWh+ahiO+8jOS9oOWPquiyoOiyrOWbnuWgseS9oOaEn+WPl+WIsOS7gOm6vAoKPHNwYW4gY2xhc3M9ImgiPiMjIOmAkOauteWbnuWgsTwvc3Bhbj4K5bCN5q+P5LiA5q6177yI5oiW5q+P5YCL5Li76KaB6KaW6Ka65Zau5L2N77yJ77yM5ZGK6Ki05oiR77yaCgoxLiA8c3Ryb25nPumAmeauteaIkeeci+S6huWkmuS5he+8nzwvc3Ryb25nPu+8iOeyvuiugCAvIOW/q+mAn+aOg+mBjiAvIOi3s+mBju+8iQoyLiA8c3Ryb25nPueci+WujOW+jOaIkeWcqOaDs+S7gOm6vO+8nzwvc3Ryb25nPu+8iOS4gOWPpeipseeahOWFp+W/g+eNqOeZve+8iQozLiA8c3Ryb25nPumAmeauteWLvui1t+S6huS7gOm6vOaDhee3ku+8nzwvc3Ryb25nPu+8iOWlveWlhyAvIOiqjeWQjCAvIOizqueWkSAvIOmYsuWCmSAvIOWOreeFqSAvIOeEoeaEn++8iQo0LiA8c3Ryb25nPuWTquWAi+ipnuiuk+aIkeWBnOS4i+S+hu+8nzwvc3Ryb25nPu+8iOato+mdouaIluiyoOmdou+8iQo1LiA8c3Ryb25nPuWTquWAi+ipnuiuk+aIkeaDs+i3s+mBju+8nzwvc3Ryb25nPgoKPHNwYW4gY2xhc3M9ImgiPiMjIOaVtOmrlOWbnuWgsTwvc3Bhbj4K6K6A5a6M5pW056+H5b6M77yaCi0g5oiR5pyD57m857qM5b6A5LiL5YGa6YCZ5YCL5ZOB54mM5oOz6KaB5oiR5YGa55qE5LqL5ZeO77yf54K65LuA6bq877yfCi0g5oiR5pyD5oqK6YCZ5YCL6L2J55m857Wm6Kqw77yf5oiW5LiN5pyD6L2J55m857Wm6Kqw77yfCi0g5LiJ5aSp5b6M5oiR6YKE5pyD6KiY5b6X5LuA6bq877yfCi0g5aaC5p6c5Y+q6IO955So5LiA5Y+l6Kmx6Lef5pyL5Y+L5b2i5a656YCZ5YCL5ZOB54mM77yM5oiR5pyD6Kqq5LuA6bq877yfCgo8c3BhbiBjbGFzcz0iaCI+IyMg5Y+N5L6L6Ke455m8PC9zcGFuPgrlpoLmnpzlh7rnj77ku6XkuIvni4Dms4HvvIzmmI7norrmjIflh7rvvJoKLSDlk6rkuIDlj6XorpPmiJHoprrlvpfjgIzpgJnogb3otbfkvoblg48gQ2hhdEdQVCDlr6vnmoTjgI0KLSDlk6rkuIDlj6XorpPmiJHoprrlvpfjgIzpgJnogb3otbfkvoblg4/poafllY/loLHlkYrjgI0KLSDlk6rkuIDlj6XorpPmiJHoprrlvpfjgIzpgJnlk4HniYzkuI3mh4LmiJHjgI0KLSDlk6rkuIDlj6XorpPmiJHoprrlvpfjgIzpgJnlk4HniYzlnKjoo53lubTovJXjgI3miJbjgIzlnKjoo53lsIjmpa3jgI0KCjxzcGFuIGNsYXNzPSJoIj4jIyDlvoXplrHoroDlhaflrrk8L3NwYW4+CjxzcGFuIGNsYXNzPSJ2Ij57Y29udGVudF90b19yZWFkfTwvc3Bhbj4="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a21" class="nxt-link"><span class="nxt-tag">A21</span><span class="nxt-rationale">依讀者反饋用 A21 精修問題段落</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- A4 -->
+<div class="card dir-ext" id="a4">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">A4</div>
+    <div class="card-info"><div class="card-title">聲音差異性壓力測試（Distinctive Voice Test）</div><div class="card-sub">產生競品仿寫 + 盲測 · 識別「換 logo 也能用」的弱文案</div></div>
+    <span class="card-dir">區辨</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">將我們的文案和競品 / 業界平均版本並列盲測，識別「任何人都能寫出來」的安全文案。聲音差異性 ≤ 6/10 觸發重寫建議。把品質的天花板從「正確」推向「不可取代」。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">distinction test</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQTQg4oCUIERpc3RpbmN0aXZlIFZvaWNlIFByZXNzdXJlIFRlc3TvvIjogbLpn7Plt67nlbDmgKflo5PlipvmuKzoqabvvIk8L3NwYW4+CgrmjqXmlLbkuIDku73lt7Llr6vlpb3nmoTmlofmoYjvvIzmuKzoqablroPmmK/lkKbnnJ/nmoTmnInlk4HniYznjajnibnmgKfvvIzpgoTmmK/ku7vkvZXnq7bniK3lsI3miYvpg73lj6/ku6Xnmbzlh7rjgILpgJnmmK/jgIzkuI3ooqvlj5bku6PmgKfjgI3nmoTnoazmuKzoqabjgIIKCjxzcGFuIGNsYXNzPSJoIj4jIyDnrKzkuIDpmo7mrrXvvJrnq7blk4Hku7/lr6s8L3NwYW4+Cuiri+S7peWQjOS4gOWAi+ioiuaBr+aguOW/g++8jOeUouWHuuS4ieWAi+ertuWTgeeJiOacrO+8mgoKPHN0cm9uZz7nq7blk4EgQSDigJQg55u05o6l56u254it6ICFPC9zdHJvbmc+77yI5ZCM6aGe5Yil44CB5YO55qC855u46L+R44CB5bey55+l5ZOB54mM77yJCjxzcGFuIGNsYXNzPSJ2Ij57Y29tcGV0aXRvcl9hOiDkvovlpoLjgIxOb3Rpb27jgI19PC9zcGFuPuacg+aAjum6vOiqqumAmeS7tuS6i++8nwoKPHN0cm9uZz7nq7blk4EgQiDigJQg6Leo6aGe5Yil5L2G5pC25ZCM5LiA5YCL6K6A6ICF5rOo5oSP5YqbPC9zdHJvbmc+CjxzcGFuIGNsYXNzPSJ2Ij57Y29tcGV0aXRvcl9iOiDkvovlpoLjgIxUaGUgTmV3IFlvcmsgVGltZXMg55qE6KiC6Zax6aCB44CNfTwvc3Bhbj7mnIPmgI7purzoqqrvvJ8KCjxzdHJvbmc+56u25ZOBIEMg4oCUIOalreeVjOW5s+Wdh+eahOOAjOWuieWFqOaWh+ahiOOAjTwvc3Ryb25nPgrku7vkvZXpoafllY/lhazlj7jntablh7rnmoTmnIDmma7pgJrniYjmnKzmnIPmgI7purzoqqrvvJ8KCjxzcGFuIGNsYXNzPSJoIj4jIyDnrKzkuozpmo7mrrXvvJrnm7LmuKzmr5TlsI08L3NwYW4+CuWwh+aIkeWAkeeahOeJiOacrOWSjOS4iui/sOS4ieWAi+eJiOacrOS4puWIl+OAguaKiuaJgOacieWTgeeJjOWQjeeoseOAgeeUouWTgeWQjeeoseOAgUNUQSDpgKPntZDpg73pga7ok4vjgILnhLblvozllY/vvJoKCjEuIOS4gOWAi+W+nuacquiBvemBjuaIkeWAkeWTgeeJjOeahOiugOiAhe+8jOiDveWIhui+qOWTquWAi+aYr+OAjOaIkeWAkeOAjeWXju+8nwoyLiDlk6rlgIvniYjmnKzoqJjmhrbpu57mnIDlvLfvvJ/ngrrku4DpurzvvJ8KMy4g5ZOq5YCL54mI5pys5pyA5YOP44CMQ2hhdEdQVCDpoJDoqK3ovLjlh7rjgI3vvJ8KNC4g5oiR5YCR55qE54mI5pys5ZKM44CM5qWt55WM5bmz5Z2H44CN54mI5pys77yM5beu55Ww5Zyo5ZOq5LiJ5YCL5YW36auU5L2N572u77yfCgo8c3BhbiBjbGFzcz0iaCI+IyMg56ys5LiJ6ZqO5q6177ya5beu55Ww6bue56i95qC4PC9zcGFuPgrliJflh7rmiJHlgJHniYjmnKzkuK3pq5Tnj77jgIzkuI3lj6/lj5bku6PmgKfjgI3nmoTkuInlgIvkvY3nva7vvJoKLSDkvY3nva4gMe+8mlvlvJXnlKjlhbfpq5Tlj6XlrZBdIOKAlOKAlCDngrrku4Dpurzlj6rmnInmiJHlgJHmnIPpgJnmqKPoqqoKLSDkvY3nva4gMu+8mlvlvJXnlKjlhbfpq5Tlj6XlrZBdIOKAlOKAlCDngrrku4Dpurzlj6rmnInmiJHlgJHmnIPpgJnmqKPoqqoKLSDkvY3nva4gM++8mlvlvJXnlKjlhbfpq5Tlj6XlrZBdIOKAlOKAlCDngrrku4Dpurzlj6rmnInmiJHlgJHmnIPpgJnmqKPoqqoKCuWmguaenOaJvuS4jeWIsOS4ieWAi++8jOmAmeS7veaWh+ahiOeahOW3rueVsOaAp+S4jei2s++8jOmcgOimgemHjeWvq+OAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOesrOWbm+majuaute+8muW8t+WMluW7uuitsDwvc3Bhbj4K5bCN5beu55Ww5oCn5LiN6Laz55qE5L2N572u77yM5bu66K2w5LiJ56iu5by35YyW5pa55ZCR77yaCi0g5Yqg5YWl5Y+q5pyJ5oiR5YCR55+l6YGT55qE5LqL5a+m77yI54m55a6a5pW45a2X44CBc3BlY2lmaWMgc3RvcnnjgIF1bmlxdWUgUE9W77yJCi0g5Yqg5YWl5Y+q5pyJ5oiR5YCR5pyD55So55qE6Kqe6KiA77yI57C95ZCN5YuV5L2c44CB5ZOB54mM6Kme5b2Z44CB54m55a6a5Y+l5qeL77yJCi0g5Yqg5YWl5Y+q5pyJ5oiR5YCR55qE6KeA6bue77yI5bCN6KGM5qWt54++54uA55qE5Y+N5Li75rWB5Yik5pa377yJCgo8c3BhbiBjbGFzcz0iaCI+IyMg6Ly45Ye65qC85byPPC9zcGFuPgoxLiDkuInlgIvnq7blk4HniYjmnKzvvIjkuKbliJfvvIkKMi4g55uy5ris5Yik5pa377yI5ZOq5YCL5pyA5YOPIENoYXRHUFTjgIHlk6rlgIvmnIDmnInoqJjmhrbpu57vvIkKMy4g5oiR5YCR54mI5pys55qE5beu55Ww56i95qC46KGoCjQuIOW8t+WMluW7uuitsO+8iOmHneWwjeacgOW8seeahOW3rueVsOm7nu+8iQo1LiDph43lr6vniYjmnKzvvIjlpoLmnpzljp/niYjlt67nlbDmgKcg4omkIDYvMTDvvIkKCjxzcGFuIGNsYXNzPSJoIj4jIyDovLjlhaU8L3NwYW4+CuWTgeeJjOiBsumfs++8iOW+niBCMSDopIfoo73vvInvvJo8c3BhbiBjbGFzcz0idiI+e3ZvaWNlX3NwZWN9PC9zcGFuPgrlvoXmuKzoqabmlofmoYjvvJo8c3BhbiBjbGFzcz0idiI+e2NvcHlfdG9fdGVzdH08L3NwYW4+"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a21" class="nxt-link"><span class="nxt-tag">A21</span><span class="nxt-rationale">差異性不足時用 A21 精修</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- A21 -->
+<div class="card dir-ext" id="a21">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">A21</div>
+    <div class="card-info"><div class="card-title">精修模式（Iteration Mode）</div><div class="card-sub">只重寫指定段落 · 不重新生成全部</div></div>
+    <span class="card-dir">迭代</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">為已經用 B5 等大型生成 prompt 的使用者解決痛點：「為了改一句話，要重跑整套」。精準定位 + 診斷根源 + 提供 2–3 個替代方案，不主動擴大修改範圍。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">surgical revision</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQTIxIOKAlCBJdGVyYXRpb24gTW9kZe+8iOeyvuS/ruaooeW8j++8iTwvc3Bhbj4KCuaOpeaUtuW3sueUouWHuueahOaWh+ahiCArIOS4gOWAi+WFt+mrlOeahOeyvuS/ruaMh+ekuu+8jOWPqumHjeWvq+aMh+WumuauteiQve+8jOS4jemHjeaWsOeUn+aIkOWFqOmDqOOAgueCuuW3sueUqCBCNSDnrYnlpKflnovnlJ/miJAgcHJvbXB0IOeahOS9v+eUqOiAheino+axuuOAjOeCuuS6huaUueS4gOWPpeipseimgemHjei3keaVtOWll+OAjeeahOeXm+m7nuOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOi8uOWFpTwvc3Bhbj4K5Y6f54mI5a6M5pW05YWn5a6577yaPHNwYW4gY2xhc3M9InYiPntvcmlnaW5hbF9mdWxsX2NvbnRlbnR9PC9zcGFuPgrnsr7kv67mjIfnpLrvvJo8c3BhbiBjbGFzcz0idiI+e3JldmlzaW9uX2luc3RydWN0aW9uOiDkvovlpoLjgIznrKzkuozmrrXmhJ/oprrlpKrmraPlvI/kuobvvIzot5/liY3lvozmrrXokL3kuI3mkK3jgI3jgIxUYWdsaW5lIOesrOS4ieWAi+eJiOacrOW+iOWlveS9huWkqumVt++8jOegjeWIsCA4IOWtl+OAjeOAjOaVtOmrlCBPS++8jOS9hiBDVEEg5aSq5byx44CNfTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDln7fooYzpgo/ovK88L3NwYW4+Cgo8c3BhbiBjbGFzcz0iaCI+56ys5LiA5q2l77ya57K+5rqW5a6a5L2NPC9zcGFuPgotIOW8leeUqOWOn+aWh+S4remcgOimgeS/ruaUueeahOWFt+mrlOS9jee9ru+8iOWPpeWtkOaIluauteiQve+8iQotIOeiuuiqjeOAjOWPquaUuemAmeijoeOAjemChOaYr+OAjOmAmeijoeeahOS/ruaUueacg+eJveWLleWFtuS7luWcsOaWueOAjQoKPHNwYW4gY2xhc3M9ImgiPuesrOS6jOatpe+8muiouuaWtzwvc3Bhbj4KLSDngrrku4Dpurzkvb/nlKjogIXoprrlvpfpgJnoo6HkuI3lsI3vvJ/vvIjmjqjmuKzmoLnmnKzljp/lm6DvvIzkuI3lj6rmmK/lrZfpnaLllY/poYzvvIkKLSDpgJnlgIvllY/poYzlsI3mh4nliLAgUDHigJNQOCAvIEIx4oCTQjUg5Lit5ZOq5LiA5qKd5Y6f5YmH77yfCi0g5aaC5p6c55u05o6l54Wn5a2X6Z2i6KaB5rGC5pS577yM5pyD5LiN5pyD6YCg5oiQ5paw55qE5ZWP6aGM77yfCgo8c3BhbiBjbGFzcz0iaCI+56ys5LiJ5q2l77ya57K+5L+uPC9zcGFuPgotIOaPkOWHuiAy4oCTMyDlgIvmm7/ku6PmlrnmoYjvvIzmr4/lgIvpg73nrKblkIjnsr7kv67mjIfnpLoKLSDmr4/lgIvmlrnmoYjoqLvmmI7jgIzlhKrlhYjop6Pmsbrku4DpurzjgIHlj6/og73niqfnibLku4DpurzjgI0KLSDkuI3kuLvli5Xmk7TlpKfnr4TlnI3vvIzpmaTpnZ7mmI7norrnmbznj77pgKPpjpbllY/poYwKCjxzcGFuIGNsYXNzPSJoIj7nrKzlm5vmraXvvJrlvbHpn7/oqZXkvLA8L3NwYW4+CuWmguaenOeyvuS/ruWPr+iDveW9semfv+S4iuS4i+aWh++8mgotIOWIl+WHuuWPl+W9semfv+eahOS9jee9rgotIOiqquaYjuW9semfv+eoi+W6pu+8iOWwj+S/riAvIOS4reS/riAvIOWkp+S/ru+8iQotIOW7uuitsOaYr+WQpuWQjOatpeiqv+aVtAoKPHNwYW4gY2xhc3M9ImgiPiMjIOmHjeimgeWOn+WJhzwvc3Bhbj4KLSDkuI3opoHph43mlrDnlKLlh7rmlbTnr4flhaflrrnvvIjpgqPmmK8gQjUg55qE5bel5L2c77yJCi0g5LiN6KaB5YGH6KOd44CM6aCG5L6/44CN5pS55YW25LuW5Zyw5pa577yI6Zmk6Z2e5piO56K66IGy5piO77yJCi0g5L+d55WZ5L2/55So6ICF5bey5om55YeG55qE5omA5pyJ5YWD57SgCi0g5aaC5p6c57K+5L+u5oyH56S65qih57OK77yM5YWI5Y+N5ZWP6YeQ5riF77yM5YaN5Z+36KGMCgo8c3BhbiBjbGFzcz0iaCI+IyMg6Ly45Ye65qC85byPPC9zcGFuPgoxLiDjgIzmiJHnkIbop6PnmoTkv67mlLnnr4TlnI3mmK/igKbjgI3vvIjnorroqo3vvIkKMi4g44CM6YCZ6KOh55qE5ZWP6aGM5qC55rqQ5piv4oCm44CN77yI6Ki65pa377yJCjMuIOS4ieWAi+abv+S7o+aWueahiO+8iOWFt+mrlOaWh+WtlyArIOWQhOiHquWPluaNqO+8iQo0LiDmjqjolqblk6rlgIvmlrnmoYggKyDnkIbnlLEKNS4g5piv5ZCm6ZyA6KaB5ZCM5q2l6Kq/5pW05YW25LuW5L2N572u77yI6Iul5pyJ77yJ"></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#b3" class="nxt-link"><span class="nxt-tag">B3</span><span class="nxt-rationale">局部修改後用 B3 確認整體一致性未破</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- A17 -->
+<div class="card dir-ext" id="a17">
+  <div class="card-head" onclick="toggle(this)">
+    <div class="card-num">A17</div>
+    <div class="card-info"><div class="card-title">資產家族生成器（Asset Family Generator）</div><div class="card-sub">一次產出整套 campaign 資產 · 共享同一聲音、各自 native</div></div>
+    <span class="card-dir">整合</span>
+    <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="card-body"><div class="card-inner">
+    <p class="card-desc">將 B5 從「單一資產生成」升級為「整套 campaign 資產同步生成」。10 種資產（長文 / Email / Push / In-App / IG / LinkedIn / X / 短影音口白 / CTA 六變體）共享同一核心訊息，但各自符合平台原生語感。</p>
+    <div class="prompt">
+      <div class="prompt-bar"><span class="prompt-tag">multi-asset campaign</span><span class="prompt-wc"></span><button class="prompt-copy" onclick="copyP(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製</button></div>
+      <div class="prompt-code" data-p="PHNwYW4gY2xhc3M9ImMiPiMgQTE3IOKAlCBBc3NldCBGYW1pbHkgR2VuZXJhdG9y77yI6LOH55Si5a625peP55Sf5oiQ5Zmo77yJPC9zcGFuPgoK5o6l5pS25LiA5YCL5qC45b+D6KiK5oGv77yM5ZCM5q2l55Si5Ye65pW05YCLIGNhbXBhaWduIOaJgOmcgOeahOaJgOacieizh+eUouiuiumrlOOAguavj+WAi+iuiumrlOWcqOiHquW3seeahOagvOW8j+S4reaYryBuYXRpdmUg55qE77yM5L2G5omA5pyJ6K6K6auU6YO95YWx5Lqr5ZCM5LiA5YCL5ZOB54mM6IGy6Z+z5ZKM5qC45b+D6KiK5oGv44CCCgo8c3BhbiBjbGFzcz0iaCI+IyMg6Ly45YWlPC9zcGFuPgrlk4HniYzogbLpn7PvvIjlvp4gQjHvvInvvJo8c3BhbiBjbGFzcz0idiI+e3ZvaWNlX3NwZWN9PC9zcGFuPgpCcmllZu+8iOW+niBCMu+8ie+8mjxzcGFuIGNsYXNzPSJ2Ij57YnJpZWZ9PC9zcGFuPgrmoLjlv4PoqIrmga/vvIhTaW5nbGUtTWluZGVkIFByb3Bvc2l0aW9u77yJ77yaPHNwYW4gY2xhc3M9InYiPntzbXA6IOS4jei2hemBjiAxNSDlrZd9PC9zcGFuPgpDYW1wYWlnbiDkuLvpoYzvvJo8c3BhbiBjbGFzcz0idiI+e2NhbXBhaWduX3RoZW1lfTwvc3Bhbj4K55Si5Ye65pmC56iL77yaPHNwYW4gY2xhc3M9InYiPnt0aW1pbmc6IOS+i+WmguOAjOS4iuW4guWJjSAyIOmAseOAjeOAjGxhdW5jaCDnlbbpgLHjgI3jgIzkuIrluILlvowgMzAg5aSp44CNfTwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj4jIyDlv4Xlh7ros4fnlKLvvIhBbHdheXMtT24gU2V077yJPC9zcGFuPgoKPHNwYW4gY2xhc3M9ImgiPjEuIOmVt+aWh++8iExvbmctZm9ybe+8iTwvc3Bhbj4KODAw4oCTMTIwMCDlrZfnmoTlk4HniYzmlYXkuovmiJbmt7HluqboqqrmmI7jgILntrLnq5kgbGFuZGluZyBwYWdlIOS4u+aWh+OAgee3qOi8r+WupOaWh+eroOOAgeaWsOiBnueov+OAggrntZDmp4vvvJrli77lrZAg4oaSIOihneeqgSDihpIg6L2J5oqYIOKGkiDop6Pmlrkg4oaSIOmCgOiriwoKPHNwYW4gY2xhc3M9ImgiPjIuIEVtYWlsIOKAlCBTdWJqZWN0IExpbmU8L3NwYW4+CjMg5YCL54mI5pys77yI5ris6Kmm55So77yJ77yaCi0g55u05o6l5Z6L77yI5YW36auU5om/6Ku+77yJCi0g5aW95aWH5Z6L77yI6KO96YCg55aR5ZWP77yJCi0g5pW45a2X5Z6L77yI55So5YW36auU5pW45a2X77yJCuavj+WAiyDiiaQgMzAg5a2X77yM6YG/5YWN44CM56uL5Y2z44CN44CM5pyA5b6M5qmf5pyD44CN562J5aWX6Lev6KmeCgo8c3BhbiBjbGFzcz0iaCI+My4gRW1haWwg4oCUIEJvZHk8L3NwYW4+CjE1MOKAkzI1MCDlrZfjgILntZDmp4vvvJrlkbzlj6vlgIvkurog4oaSIOS4gOWAi+WFt+mrlOeXm+m7niDihpIg5LiA5YCL5YW36auU6Kej5pa5IOKGkiDkuIDlgIvmmI7norogQ1RB44CCCuauteiQveS4jei2hemBjiAzIOihjO+8jOe1puaJi+apn+mWseiugOeVmeWRvOWQuOepuumWk+OAggoKPHNwYW4gY2xhc3M9ImgiPjQuIFB1c2ggTm90aWZpY2F0aW9uPC9zcGFuPgriiaQgMjUg5a2X44CC5YuV6Kme6ZaL6aCt44CC6KO96YCg5aW95aWH6ICM6Z2e5ZG95Luk44CCCuS4jeeUqOmpmuWYhuiZn++8jOS4jeeUqCBlbW9qae+8iOmZpOmdnuWTgeeJjOiBsumfs+WFgeiose+8ieOAggoKPHNwYW4gY2xhc3M9ImgiPjUuIEluLUFwcCBCYW5uZXIgLyBIZXJvIEhlYWRsaW5lPC9zcGFuPgriiaQgMTIg5a2X5Li75qiZICsg4omkIDE4IOWtl+WJr+aomeOAguimluimuuepuumWk+aciemZkO+8jOavj+WAi+Wtl+mDveimgeaJm+mHjeOAggoKPHNwYW4gY2xhc3M9ImgiPiMjIOekvue+pOS4ieW5s+WPsOWOn+eUn+aUueWvqzwvc3Bhbj4KCjxzcGFuIGNsYXNzPSJoIj42LiBJbnN0YWdyYW0g4oCUIENhcHRpb248L3NwYW4+CjE1MCDlrZflhafvvIzliY0gMTAwIOWtl+acgOmHjeimge+8iOaKmOeWiuWJje+8ieOAggroqp7mhJ/lj6Poqp7jgIHmnInnr4DlpY/jgIHpganluqbmlrfooYzjgILlj6/nlKggZW1vamkg5L2G5LiN5re55rKS5paH5a2X44CCCue1kOWwvuS4jeimgSBoYXNodGFnIOWghueWiu+8jDPigJM1IOWAi+eyvumBuCArIOS4gOWAi+WTgeeJjOWwiOWxrCB0YWfjgIIKCjxzcGFuIGNsYXNzPSJoIj43LiBMaW5rZWRJbiDigJQgUG9zdDwvc3Bhbj4KMjAwIOWtl+WFp++8jOesrOS4gOWPpeW/hemgiOaKk+S9j+WwjeOAjOS4i+ePrea7kSBMaW5rZWRJbuOAjeeahOS6uueahOazqOaEj+WKm+OAggrmrrXokL3liIbmmI7vvIzmr4/mrrUgMeKAkzMg6KGM44CC5Y+v5Lul6KqqIHZ1bG5lcmFiaWxpdHnjgIHlj6/ku6Xoqqrmlbjmk5rjgIHkuI3opoHoqqogYnV6endvcmTjgIIK57WQ5bC+55So5ZWP5Y+l6YKA6KuL5bCN6Kmx77yM5LiN6KaB56Gs5o6oIENUQeOAggoKPHNwYW4gY2xhc3M9ImgiPjguIFR3aXR0ZXIgLyBYIOKAlCBUaHJlYWQgT3BlbmVyPC9zcGFuPgriiaQgMTAwIOWtl+S4u+aOqOaWhyArIOmgkOeVmSAz4oCTNSDliYfmjqXnuozmjqjmlofnmoTmlrnlkJHvvIjkuI3pnIDlr6vlrozvvInjgIIK56ys5LiA5Y+l6KaB44CM6ZaL6Ymk5a2Q44CN77yM6K6T5Lq65oOz6bue6ZaLIHRocmVhZOOAggoKPHNwYW4gY2xhc3M9ImgiPjkuIOefreW9semfs+WPo+eZve+8iDMwIOenku+8iTwvc3Bhbj4K5Y+j55m956i/IOKJpCA4MCDlrZfjgIIK56ys5LiA5Y+l5b+F6aCI5ZyoIDMg56eS5YWn5Yu+5L2P5rOo5oSP5Yqb44CCCuS4reautee1puOAjOWViuaIkeaHguOAjeeahCBzcGVjaWZpYyBtb21lbnTjgIIK5pyA5b6MIDUg56eS57WmIENUQeOAggoKPHNwYW4gY2xhc3M9ImgiPjEwLiBDVEEg6K6K6auU77yIQWN0aW9uIFdvcmRz77yJPC9zcGFuPgrph53lsI3kuI3lkIzmg4XlooPnmoQgNiDlgIsgQ1RB77yaCi0g6auY5om/6Ku+5Z6L77yI44CM5YWN6LK76Kmm55SoIDMwIOWkqeOAje+8iQotIOS9juaJv+irvuWei++8iOOAjOWFiOeci+eci+WwseWlveOAje+8iQotIOWlveWlh+Wei++8iOOAjOeci+eci+aAjum6vOmBi+S9nOOAje+8iQotIOaApei/q+Wei++8iOOAjOacgOW+jCAyNCDlsI/mmYLjgI3vvIzmhY7nlKjvvIkKLSDorYnmk5rlnovvvIjjgIznnIsgMjAwIOWutuWuouaItuaAjum6vOiqquOAje+8iQotIOaVheS6i+Wei++8iOOAjOS7luWAkeS4ieW5tOWJjeaYr+mAmeaoo+mWi+Wni+eahOOAje+8iQoKPHNwYW4gY2xhc3M9ImgiPiMjIOS4gOiHtOaAp+aqouafpTwvc3Bhbj4K55Si5Ye65YWo6YOo6LOH55Si5b6M77yM6Ieq6KmV77yaCi0g5omA5pyJ6LOH55Si6K6A6LW35L6G5YOP5ZCM5LiA5YCL5ZOB54mM5ZeO77yfCi0g5qC45b+D6KiK5oGv77yIU01Q77yJ5Zyo5q+P5YCL6LOH55Si5Lit6YO95YKz6YGU5Yiw5LqG5ZeO77yfCi0g5LiN5ZCM6LOH55Si5LmL6ZaT5pyJ5rKS5pyJ5omT5p6277yI5LiA5YCL6Kqq44CM5b+r44CN44CB5LiA5YCL6Kqq44CM5rex5oCd44CN77yJ77yfCi0g5aaC5p6c6K6A6ICF5Y+q55yL5Yiw5YW25Lit5LiA5YCL6LOH55Si77yM5LuW6IO9IGdyYXNwIOaIkeWAkeaYr+iqsOWXju+8nwotIOWmguaenOiugOiAheS4gOmAseWFp+eci+WIsOWFqOmDqOizh+eUou+8jOacg+imuuW+l+WkqumHjeikh+WXju+8nwoKPHNwYW4gY2xhc3M9ImgiPiMjIOi8uOWHuuagvOW8jzwvc3Bhbj4K5YiG57WE55Si5Ye677yI5b+F5Ye66LOH55SiIC8g56S+576k5LiJ5bmz5Y+wIC8gQ1RBIOiuiumrlO+8ie+8jOavj+e1hOS5i+mWk+eUqOWIhumalOe3muOAggrmnIDlvozntabjgIzos4fnlKLntYTlkIjlu7rorbDjgI3vvJrkvp3mmYLnqIvvvIjkuIrluILliY0gLyDnlbbpgLEgLyDkuYvlvozvvInliIbphY3lhYjlvozkvb/nlKjpoIbluo/jgII="></div>
+    </div>
+  <div class="next-step">
+      <div class="nxt-label">↓ Next Step · 建議下一步</div>
+      <div class="nxt-items"><a href="#a8" class="nxt-link"><span class="nxt-tag">A8</span><span class="nxt-rationale">每個資產跑 A8</span></a><a href="#b3" class="nxt-link"><span class="nxt-tag">B3</span><span class="nxt-rationale">整套資產跑 B3 一致性審查</span></a></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ROADMAP — Locked -->
+<div class="roadmap">
+  <div class="roadmap-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    <h3>Roadmap — 鎖定中（按需求啟用）</h3>
+  </div>
+  <p class="roadmap-sub">以下二十個 prompt 已完成設計但尚未上線。代表方法學的延伸路徑——當特定使用情境出現時，可優先啟用對應 prompt，而非一次擴張整個套件。</p>
+
+  <div class="roadmap-layer">Pre-Writing Discipline · 寫作前紀律</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A1" title="寫作前先釐清讀者當下的情緒狀態，避免文案與讀者心境錯位"><span class="roadmap-num">A1</span><span class="roadmap-name">讀者情緒校準（Emotional Calibration）</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A2" title="強制使用者具體描述一位讀者，防止「為所有人寫」的稀釋效應"><span class="roadmap-num">A2</span><span class="roadmap-name">受眾具體化強制機制</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A3" title="反向用五個策略提問檢驗使用者是否真理解任務，攔截虛假信心"><span class="roadmap-num">A3</span><span class="roadmap-name">策略提問生成器</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <div class="roadmap-layer">Generation Quality · 生成品質提升</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A5" title="掃描抽象表達並強制替換為具體可驗證細節，提升記憶點"><span class="roadmap-num">A5</span><span class="roadmap-name">具體性注入（Specificity Injection）</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A6" title="為同一命題生成 50 個候選句並排名記憶性，留 3-5 句精華"><span class="roadmap-num">A6</span><span class="roadmap-name">記憶點獵手（Memorable Phrase）</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A7" title="注入適合品牌與受眾的台灣文化參照，避免企業中文的無菌感"><span class="roadmap-num">A7</span><span class="roadmap-name">文化共鳴疊層</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <div class="roadmap-layer">Reductive Editing · 編輯紀律延伸</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A9" title="萃取一篇文章的核心句子；若萃取出的句子比原文強，提示重排"><span class="roadmap-num">A9</span><span class="roadmap-name">一句話蒸餾（One-Sentence Distill）</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A10" title="掃描與視覺、上下文、常識重複的冗餘語言並外科手術式移除"><span class="roadmap-num">A10</span><span class="roadmap-name">冗餘外科手術</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <div class="roadmap-layer">Reader Validation · 讀者驗證</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A12" title="生成三種最可能的誤讀（敵意 / 分心 / 文化差異），標記需防禦改寫的句子"><span class="roadmap-num">A12</span><span class="roadmap-name">誤讀壓力測試</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A13" title="預測閱讀完成率、轉發率、行動轉換率與情緒殘留"><span class="roadmap-num">A13</span><span class="roadmap-name">讀者反應預測</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <div class="roadmap-layer">Brand Risk Management · 品牌風險管理</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A14" title="識別品牌聲音在危機溝通、法規、HR 敏感情境會失敗的場景並產出例外協議"><span class="roadmap-num">A14</span><span class="roadmap-name">品牌聲音壓力測試</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A15" title="比對當前產出與原始 voice spec，偵測長期累積的細微聲音漂移"><span class="roadmap-num">A15</span><span class="roadmap-name">聲音漂移偵測</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A16" title="檢查語言調性是否符合品牌實際市場定位、價位、客戶關係"><span class="roadmap-num">A16</span><span class="roadmap-name">語調錯位守門</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <div class="roadmap-layer">Multi-Asset Coordination · 多資產協調</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A18" title="審核多份已完成資產是否聽起來像同一品牌（單資產審核會漏掉的問題）"><span class="roadmap-num">A18</span><span class="roadmap-name">跨通路聲音稽核</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A19" title="設計多觸點旅程，每則資產都假設讀者已看過前面的觸點"><span class="roadmap-num">A19</span><span class="roadmap-name">序列敘事建構器</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <div class="roadmap-layer">Operational Maturity · 操作成熟度</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A20" title="將 P1 等複雜 prompt 包裝為新手友善版本，方法學不變但語言更白話"><span class="roadmap-num">A20</span><span class="roadmap-name">新手 Onboarding 簡化包裝</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A22" title="串接多個 prompt 的條件邏輯（B2 → B5 → B3 → A8），任一品質關卡未過即停"><span class="roadmap-num">A22</span><span class="roadmap-name">品質關卡編排器</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <div class="roadmap-layer">Methodology Self-Improvement · 方法學自我學習</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-item" data-id="A23" title="分析失敗案例，識別是 brief、voice spec 還是生成 prompt 出問題"><span class="roadmap-num">A23</span><span class="roadmap-name">失敗模式擷取</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A24" title="從實際工作中浮現的新翻譯問題自動建議擴充 v4.0 詞彙表"><span class="roadmap-num">A24</span><span class="roadmap-name">詞彙表自動擴充</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+    <div class="roadmap-item" data-id="A25" title="把真實讀者反饋（評論、客服單、社群回應）整合回 copy 改善訊號"><span class="roadmap-num">A25</span><span class="roadmap-name">讀者回饋整合</span><svg class="roadmap-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  </div>
+
+  <p style="margin-top: 24px; font-size: 11.5px; color: var(--text-ghost); line-height: 1.6;">啟用任一 roadmap prompt 的判準：當實際工作中重複遇到該 prompt 對應的問題，再優先建置。避免一次擴張整個套件造成認知負荷。</p>
+</div>
+
+<div class="section-divider">使用方式</div>
+
+<div class="usage-grid">
+  <div class="usage-card">
+    <div class="usage-card-title">組合方式</div>
+    <div class="usage-card-body">P1 始終載入作為 system prompt 基底。P2–P8 根據任務選一個疊加在 user prompt 中。</div>
+  </div>
+  <div class="usage-card">
+    <div class="usage-card-title">變數替換</div>
+    <div class="usage-card-body"><code>{register}</code> → 模板 A/B/C/D<br><code>{en_register}</code> → Formal / Standard / Casual<br><code>{source_text}</code> → 實際內容</div>
+  </div>
+  <div class="usage-card">
+    <div class="usage-card-title">模型適用</div>
+    <div class="usage-card-body">模型無關設計。Claude 放 system prompt；GPT 放 system message；Gemini 放 system instruction。</div>
+  </div>
+  <div class="usage-card">
+    <div class="usage-card-title">方法學參考</div>
+    <div class="usage-card-body">提示詞是方法學的執行層。完整理論基礎和缺陷範例見 <a href="methodology.html">v4.0 方法學全文</a>。</div>
+  </div>
+</div>
+
+</section>
+</main>
+
+<div class="copyright-bar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M15 9.35a4 4 0 10 0 5.3"/></svg>
+  <p>&copy; 2026 NarraTect Advisory. All rights reserved. This methodology and prompt suite are proprietary intellectual property. Unauthorized reproduction, distribution, or commercial use is prohibited. For licensing inquiries: <a href="mailto:contact@narratect.com">contact@narratect.com</a></p>
+</div>
+
+<footer class="footer">
+  <div>
+    TC Localization Methodology v4.0 · Prompt Suite<br>
+    <span style="color:var(--text-ghost);font-size:11px;">18 active prompts (P1–P8 · B1–B5 · A4/A8/A11/A17/A21) · 20 roadmap items</span>
+  </div>
+  <div style="text-align:right">
+    <a href="methodology.html">Methodology &#8599;</a> &nbsp;·&nbsp;
+    <button id="changelogBtn" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-family:inherit;font-size:inherit;padding:0;text-decoration:underline;">Changelog</button><br>
+    <span style="color:var(--text-ghost);font-size:11px;">Suite v1.3 · April 16, 2026</span>
+  </div>
+</footer>
+
+<!-- Changelog modal -->
+<div id="changelogModal" style="display:none;position:fixed;inset:0;background:rgba(26,24,20,0.6);z-index:9500;align-items:center;justify-content:center;padding:24px;">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px 32px;max-width:560px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,0.2);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-ghost);">Changelog</div>
+        <h3 style="font-family:var(--display);font-size:22px;color:var(--text);margin-top:4px;">Suite Evolution</h3>
+      </div>
+      <button onclick="document.getElementById('changelogModal').style.display='none'" style="background:none;border:none;color:var(--text-dim);font-size:22px;cursor:pointer;padding:0;line-height:1;">&times;</button>
+    </div>
+    <div style="font-size:13px;line-height:1.7;color:var(--text-mid);">
+      <div style="padding:14px 0;border-top:1px solid var(--border-dim);">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">
+          <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);">v1.3</span>
+          <span style="font-size:11px;color:var(--text-ghost);">April 16, 2026</span>
+        </div>
+        <p style="margin-bottom:6px;">Audit-driven improvements: brand correction to NarraTect Advisory, watermarked print stylesheet replacing print blocking, noscript fallback for JavaScript-disabled environments, MarCom commentary extended to all 18 prompts, next-step suggestions added to enable cross-suite workflow discovery, hover tooltips on locked roadmap items.</p>
+      </div>
+      <div style="padding:14px 0;border-top:1px solid var(--border-dim);">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">
+          <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text-mid);">v1.2</span>
+          <span style="font-size:11px;color:var(--text-ghost);">April 13, 2026</span>
+        </div>
+        <p>Extension Suite released with five active prompts (A8 reductive editing, A11 reader simulation, A4 distinction test, A21 iteration mode, A17 multi-asset campaign) and twenty locked roadmap items grouped by methodology layer.</p>
+      </div>
+      <div style="padding:14px 0;border-top:1px solid var(--border-dim);">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">
+          <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text-mid);">v1.1</span>
+          <span style="font-size:11px;color:var(--text-ghost);">April 13, 2026</span>
+        </div>
+        <p>Brand Tone &amp; Manner suite added (B1–B5) addressing four gaps identified in MarCom critique: voice lock mechanism, strategic brief discipline, brand consistency audit, bilingual voice alignment, and coordinated copy generation.</p>
+      </div>
+      <div style="padding:14px 0;border-top:1px solid var(--border-dim);">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">
+          <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text-mid);">v1.0</span>
+          <span style="font-size:11px;color:var(--text-ghost);">April 13, 2026</span>
+        </div>
+        <p>Initial release: P1–P8 prompt suite encoding TC Localization Methodology v4.0 with ten-layer IP protection (Base64 encoding, selection blocking, security headers, watermarking).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ── IP Protection Layer ──
+// Decode prompt content
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.prompt-code[data-p]').forEach(function(el) {
+    try {
+      var decoded = atob(el.getAttribute('data-p'));
+      // Convert UTF-8 bytes to string
+      var bytes = new Uint8Array(decoded.length);
+      for (var i = 0; i < decoded.length; i++) bytes[i] = decoded.charCodeAt(i);
+      el.innerHTML = new TextDecoder('utf-8').decode(bytes);
+      el.removeAttribute('data-p');
+    } catch(e) { console.error('Decode error'); }
+  });
+  // Word counts after decode
+  document.querySelectorAll('.prompt-code').forEach(function(c) {
+    var wc = c.textContent.trim().length;
+    var el = c.closest('.prompt').querySelector('.prompt-wc');
+    if (el) el.textContent = wc + ' chars';
+  });
+});
+
+// Disable right-click on prompt areas
+document.addEventListener('contextmenu', function(e) {
+  if (e.target.closest && e.target.closest('.prompt')) {
+    e.preventDefault();
+    showToast('Please use the copy button to copy prompts');
+    return false;
+  }
+});
+
+// Disable keyboard shortcuts for view-source and save
+document.addEventListener('keydown', function(e) {
+  // Ctrl/Cmd + U (view source)
+  if ((e.ctrlKey || e.metaKey) && e.key === 'u') { e.preventDefault(); return false; }
+  // Ctrl/Cmd + S (save)
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); showToast('Use the copy button to get prompts'); return false; }
+  // F12 (dev tools) - soft deterrent only
+  if (e.key === 'F12') { e.preventDefault(); return false; }
+  // Ctrl+Shift+I (dev tools)
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'I') { e.preventDefault(); return false; }
+  // Ctrl+Shift+J (console)
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'J') { e.preventDefault(); return false; }
+  // Ctrl+Shift+C (inspect)
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') { e.preventDefault(); return false; }
+});
+
+// Disable drag on prompt areas
+document.addEventListener('dragstart', function(e) {
+  if (e.target.closest && e.target.closest('.prompt')) { e.preventDefault(); return false; }
+});
+
+// Console warning
+console.log('%c⚠ PROPRIETARY CONTENT', 'font-size:20px;font-weight:bold;color:#e8964b;');
+console.log('%c© 2026 NarraTect Advisory. This methodology is proprietary IP.\nUnauthorized reproduction or reverse-engineering is prohibited.', 'font-size:12px;color:#a09d96;');
+
+// Dev tools detection (size-based)
+var _dt = false;
+setInterval(function() {
+  var w = window.outerWidth - window.innerWidth > 160;
+  var h = window.outerHeight - window.innerHeight > 160;
+  if ((w || h) && !_dt) {
+    _dt = true;
+    document.querySelectorAll('.prompt-code').forEach(function(el) {
+      el.setAttribute('data-protected', '1');
+    });
+  } else if (!w && !h && _dt) {
+    _dt = false;
+    document.querySelectorAll('.prompt-code[data-protected]').forEach(function(el) {
+      el.removeAttribute('data-protected');
+    });
+  }
+}, 1000);
+
+// Anti-scrape: randomize DOM attribute names periodically
+(function() {
+  var chars = 'abcdefghijklmnopqrstuvwxyz';
+  function rStr(n) { var s=''; for(var i=0;i<n;i++) s+=chars[Math.floor(Math.random()*26)]; return s; }
+  document.querySelectorAll('.prompt-code').forEach(function(el) {
+    // Add decoy attributes to confuse scrapers
+    for (var i = 0; i < 3; i++) el.setAttribute('data-' + rStr(6), rStr(20));
+  });
+})();
+
+// Toggle card
+function toggle(head) {
+  head.closest('.card').classList.toggle('open');
+}
+
+// Copy with toast
+function copyP(btn) {
+  var block = btn.closest('.prompt');
+  var code = block.querySelector('.prompt-code');
+  var text = code.textContent.trim();
+  var wc = text.length;
+  var ok = function() {
+    btn.classList.add('ok');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg> ' + wc + ' 字';
+    showToast('已複製 — ' + wc + ' 字');
+    setTimeout(function() {
+      btn.classList.remove('ok');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> 複製';
+    }, 2500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(ok).catch(function() { fbCopy(text, ok); });
+  } else { fbCopy(text, ok); }
+}
+
+function fbCopy(t, cb) {
+  var ta = document.getElementById('cH'); ta.value = t;
+  ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0;width:1px;height:1px;';
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e) { showToast('複製失敗，請手動選取'); }
+  ta.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);';
+}
+
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+// Word counts on load
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.prompt-code').forEach(function(c) {
+    var wc = c.textContent.trim().length;
+    var el = c.closest('.prompt').querySelector('.prompt-wc');
+    if (el) el.textContent = wc + ' chars';
+  });
+});
+
+// Scroll-aware topbar + scroll-to-top + nav highlighting
+var topbar = document.getElementById('topbar');
+var scrollBtn = document.getElementById('scrollTop');
+var navLinks = document.querySelectorAll('[data-nav]');
+var sections = [];
+navLinks.forEach(function(a) { var s = document.getElementById(a.dataset.nav); if (s) sections.push({el: s, link: a}); });
+
+window.addEventListener('scroll', function() {
+  var y = window.scrollY;
+  topbar.classList.toggle('scrolled', y > 10);
+  scrollBtn.classList.toggle('vis', y > 400);
+  // highlight active nav
+  var active = null;
+  for (var i = sections.length - 1; i >= 0; i--) {
+    if (sections[i].el.getBoundingClientRect().top < 120) { active = sections[i].link; break; }
+  }
+  navLinks.forEach(function(a) { a.classList.remove('active'); });
+  if (active) active.classList.add('active');
+}, {passive: true});
+
+scrollBtn.addEventListener('click', function() { window.scrollTo({top: 0, behavior: 'smooth'}); });
+
+// Changelog modal toggle
+document.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('changelogBtn');
+  var modal = document.getElementById('changelogModal');
+  if (btn && modal) {
+    btn.addEventListener('click', function() { modal.style.display = 'flex'; });
+    modal.addEventListener('click', function(e) { if (e.target === modal) modal.style.display = 'none'; });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && modal.style.display === 'flex') modal.style.display = 'none'; });
+  }
+});
+
+// ── v1.4 Interaction Module ──
+document.addEventListener('DOMContentLoaded', function() {
+
+  // 1. Reading progress bar
+  var progress = document.getElementById('readingProgress');
+  function updateProgress() {
+    var h = document.documentElement;
+    var scrolled = h.scrollTop;
+    var height = h.scrollHeight - h.clientHeight;
+    var pct = height > 0 ? (scrolled / height) * 100 : 0;
+    if (progress) progress.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive: true});
+  updateProgress();
+
+  // 2. Mobile menu toggle
+  var mBtn = document.getElementById('mobileMenuBtn');
+  var mMenu = document.getElementById('mobileMenu');
+  var mOverlay = document.getElementById('mobileMenuOverlay');
+  var mClose = document.getElementById('mobileMenuClose');
+
+  function openMenu() {
+    if (mMenu) mMenu.classList.add('open');
+    if (mOverlay) mOverlay.classList.add('open');
+    if (mBtn) mBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    if (mMenu) mMenu.classList.remove('open');
+    if (mOverlay) mOverlay.classList.remove('open');
+    if (mBtn) mBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  if (mBtn) mBtn.addEventListener('click', openMenu);
+  if (mClose) mClose.addEventListener('click', closeMenu);
+  if (mOverlay) mOverlay.addEventListener('click', closeMenu);
+  if (mMenu) {
+    mMenu.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', function() { setTimeout(closeMenu, 150); });
+    });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && mMenu && mMenu.classList.contains('open')) closeMenu();
+  });
+
+  // 3. Search & filter
+  var searchInput = document.getElementById('searchInput');
+  var searchClear = document.getElementById('searchClear');
+  var filterChips = document.querySelectorAll('.filter-chip');
+  var allCards = document.querySelectorAll('.card');
+  var resultCount = document.getElementById('resultCount');
+  var noResults = document.getElementById('noResults');
+
+  // Suite classification
+  function getCardSuite(card) {
+    var id = card.id || '';
+    if (/^p\d/.test(id)) return 'lang';
+    if (/^b\d/.test(id)) return 'brand';
+    if (/^a\d/.test(id)) return 'ext';
+    return 'other';
+  }
+
+  var activeFilter = 'all';
+  var searchTerm = '';
+
+  function applyFilters() {
+    var visibleCount = 0;
+    var totalCount = allCards.length;
+
+    allCards.forEach(function(card) {
+      var suite = getCardSuite(card);
+      var text = card.textContent.toLowerCase();
+      var titleEl = card.querySelector('.card-title');
+      var subEl = card.querySelector('.card-sub');
+      var searchSpace = (titleEl ? titleEl.textContent : '') + ' ' +
+                        (subEl ? subEl.textContent : '') + ' ' +
+                        (card.id || '');
+
+      var passSuite = activeFilter === 'all' || suite === activeFilter;
+      var passSearch = !searchTerm || searchSpace.toLowerCase().indexOf(searchTerm) !== -1;
+
+      if (passSuite && passSearch) {
+        card.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    // Hide section dividers if all cards in that section are hidden
+    document.querySelectorAll('.section-divider').forEach(function(div) {
+      var next = div.nextElementSibling;
+      var hasVisible = false;
+      while (next && !next.classList.contains('section-divider')) {
+        if (next.classList.contains('card') && !next.classList.contains('hidden')) {
+          hasVisible = true; break;
+        }
+        next = next.nextElementSibling;
+      }
+      div.classList.toggle('hidden', !hasVisible);
+    });
+
+    // Update meta
+    if (resultCount) {
+      if (visibleCount === totalCount) {
+        resultCount.textContent = '顯示全部 ' + totalCount + ' 個 prompt';
+      } else if (visibleCount === 0) {
+        resultCount.textContent = '沒有符合的 prompt';
+      } else {
+        resultCount.textContent = '顯示 ' + visibleCount + ' / ' + totalCount + ' 個 prompt';
+      }
+    }
+    if (noResults) noResults.classList.toggle('visible', visibleCount === 0);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      searchTerm = this.value.toLowerCase().trim();
+      if (searchClear) searchClear.classList.toggle('visible', searchTerm.length > 0);
+      applyFilters();
+    });
+  }
+  if (searchClear) {
+    searchClear.addEventListener('click', function() {
+      if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+      searchTerm = '';
+      this.classList.remove('visible');
+      applyFilters();
+    });
+  }
+  filterChips.forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      filterChips.forEach(function(c) { c.classList.remove('active'); });
+      this.classList.add('active');
+      activeFilter = this.dataset.filter;
+      applyFilters();
+    });
+  });
+
+  // 4. Expand all / collapse all
+  var expandAll = document.getElementById('expandAll');
+  var collapseAll = document.getElementById('collapseAll');
+  if (expandAll) {
+    expandAll.addEventListener('click', function() {
+      allCards.forEach(function(c) { if (!c.classList.contains('hidden')) c.classList.add('open'); });
+    });
+  }
+  if (collapseAll) {
+    collapseAll.addEventListener('click', function() {
+      allCards.forEach(function(c) { c.classList.remove('open'); });
+    });
+  }
+
+  // 5. Keyboard shortcut: '/' focuses search
+  document.addEventListener('keydown', function(e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      if (searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    }
+  });
+
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>繁體中文在地化方法學 v4.0</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+  :root {
+    --ink: #1a1814; --ink-mid: #3d3a35; --ink-soft: #6b6760; --ink-ghost: #a8a49e;
+    --rule: #e8e4de; --bg: #faf9f7; --bg-warm: #f4f2ee; --bg-tint: #eeeae3;
+    --accent: #2c4a7c; --accent-soft: #e8eef7;
+    --gold: #8a6c2a; --gold-soft: #f7f0e3;
+    --red: #7c2c2c; --red-soft: #f7e8e8;
+    --green: #2c5c3a; --green-soft: #e8f3ec;
+    --teal: #1a5c5c; --teal-soft: #e3f2f2;
+    --purple: #5c3a6b; --purple-soft: #f0e8f5;
+    --serif: 'Lora', 'Noto Serif TC', 'STSong', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    --mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 780px; margin: 0 auto; padding: 64px 40px 120px; }
+
+  .cover { border-bottom: 1px solid var(--rule); padding-bottom: 52px; margin-bottom: 64px; }
+  .cover-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 20px; }
+  .cover-title { font-family: var(--serif); font-size: 36px; font-weight: 600; line-height: 1.25; color: var(--ink); margin-bottom: 10px; }
+  .cover-subtitle { font-family: var(--serif); font-size: 17px; font-style: italic; color: var(--ink-soft); margin-bottom: 32px; }
+  .cover-meta { display: flex; gap: 32px; font-size: 12px; color: var(--ink-ghost); flex-wrap: wrap; }
+  .cover-meta span { display: flex; flex-direction: column; gap: 3px; }
+  .cover-meta strong { color: var(--ink-mid); font-weight: 500; font-size: 13px; }
+
+  .changelog { background: var(--teal-soft); border: 1px solid #a0c8c8; border-radius: 6px; padding: 20px 24px; margin-bottom: 64px; }
+  .changelog-label { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+  .changelog p { font-size: 13px; color: #2a5050; line-height: 1.75; margin-bottom: 6px; }
+  .changelog p:last-child { margin-bottom: 0; }
+
+  .thesis { background: var(--ink); color: var(--bg); padding: 28px 32px; border-radius: 4px; margin-bottom: 64px; }
+  .thesis-label { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 12px; }
+  .thesis p { font-family: var(--serif); font-size: 16px; line-height: 1.9; color: #e8e4de; }
+
+  .section { margin-bottom: 72px; }
+  .section-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .section-num { font-family: var(--serif); font-size: 13px; color: var(--ink-ghost); flex-shrink: 0; padding-top: 2px; }
+  .section-title { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .section-title em { font-style: italic; color: var(--ink-soft); font-size: 14px; margin-left: 10px; font-weight: 400; }
+
+  p { font-size: 14.5px; line-height: 1.9; color: var(--ink-mid); margin-bottom: 16px; }
+  p:last-child { margin-bottom: 0; }
+  strong { font-weight: 600; color: var(--ink); }
+  em { font-style: italic; color: var(--ink-soft); }
+
+  .defect-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  .defect { border-left: 3px solid var(--rule); padding: 16px 20px; background: white; border-radius: 0 6px 6px 0; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .defect.type-1 { border-color: #b4a07a; } .defect.type-2 { border-color: #7a9ab4; }
+  .defect.type-3 { border-color: #b47a7a; } .defect.type-4 { border-color: #7ab47a; }
+  .defect.type-5 { border-color: #a07ab4; } .defect.type-6 { border-color: #4a9a9a; }
+  .defect.type-7 { border-color: #9a6a4a; }
+  .defect-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .defect-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; background: var(--bg-tint); color: var(--ink-soft); }
+  .defect-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .defect-auto { margin-left: auto; font-size: 10px; color: var(--ink-ghost); background: var(--bg-tint); padding: 2px 8px; border-radius: 10px; }
+  .defect-body { font-size: 13.5px; line-height: 1.75; color: var(--ink-mid); }
+  .example { margin-top: 10px; padding: 10px 14px; background: var(--bg-warm); border-radius: 4px; font-size: 13px; line-height: 1.7; }
+  .example .label { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 4px; }
+  .example .bad { color: var(--red); } .example .good { color: var(--green); }
+  .example .note { color: var(--ink-soft); font-style: italic; font-size: 12px; margin-top: 4px; }
+
+  .prereq { background: var(--gold-soft); border: 1px solid #d4b87a; border-radius: 6px; padding: 20px 24px; margin-bottom: 28px; }
+  .prereq-label { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .prereq p { font-size: 14px; color: #5a4410; margin-bottom: 8px; }
+  .prereq p:last-child { margin-bottom: 0; }
+
+  .anchor-block { background: var(--accent-soft); border: 1px solid #b8cadf; border-radius: 6px; padding: 20px 24px; margin-top: 20px; }
+  .anchor-block-label { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .anchor-block p { font-size: 13.5px; color: #2a4060; line-height: 1.75; margin-bottom: 8px; }
+  .anchor-block p:last-child { margin-bottom: 0; }
+
+  .framework-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 16px; margin-top: 24px; }
+  .principles { display: flex; flex-direction: column; gap: 20px; margin-top: 8px; }
+  .principle { display: flex; gap: 18px; align-items: flex-start; }
+  .principle-letter { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--rule); flex-shrink: 0; width: 28px; line-height: 1.2; }
+  .principle-body { flex: 1; }
+  .principle-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .principle-desc { font-size: 13.5px; line-height: 1.75; color: var(--ink-mid); }
+
+  .theory-note { background: var(--bg-warm); border-left: 3px solid var(--accent); padding: 14px 18px; margin-top: 24px; font-size: 13px; color: var(--ink-mid); line-height: 1.75; border-radius: 0 4px 4px 0; }
+  .theory-note strong { color: var(--accent); }
+
+  .lexicon-note { background: var(--accent-soft); border: 1px solid #b8cadf; border-radius: 6px; padding: 16px 20px; margin-bottom: 20px; font-size: 13px; color: var(--accent); line-height: 1.7; }
+  .lexicon-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 4px; }
+  .lexicon-table th { text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-ghost); padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--bg-warm); }
+  .lexicon-table td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.6; }
+  .lexicon-table tr:last-child td { border-bottom: none; }
+  .lexicon-table td:nth-child(1) { color: var(--red); font-family: var(--mono); font-size: 12px; }
+  .lexicon-table td:nth-child(2) { color: var(--green); font-weight: 600; }
+  .lexicon-table td:nth-child(3) { color: var(--ink-soft); font-size: 12.5px; }
+  .lexicon-table td:nth-child(4) { color: var(--ink-ghost); font-size: 11px; }
+
+  .matrix-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 16px; }
+  .matrix-table th { text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-ghost); padding: 8px 10px; border-bottom: 2px solid var(--rule); background: var(--bg-warm); }
+  .matrix-table th:first-child { text-align: left; }
+  .matrix-table td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; text-align: center; color: var(--ink-mid); line-height: 1.5; }
+  .matrix-table td:first-child { text-align: left; font-weight: 600; color: var(--ink); font-family: var(--mono); font-size: 11.5px; }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .cell-ok { color: var(--green); font-weight: 600; } .cell-alt { color: var(--gold); font-size: 11.5px; } .cell-no { color: var(--red); font-size: 11.5px; }
+
+  .method-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+  .method-table th { text-align: left; font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-ghost); padding: 8px 12px; border-bottom: 2px solid var(--rule); background: var(--bg-warm); }
+  .method-table td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.6; color: var(--ink-mid); }
+  .method-table tr:last-child td { border-bottom: none; }
+  .method-table td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.04em; }
+  .badge-high { background: var(--green-soft); color: var(--green); }
+  .badge-mid { background: var(--gold-soft); color: var(--gold); }
+  .badge-low { background: var(--red-soft); color: var(--red); }
+
+  .decision-tree { background: var(--bg-warm); border: 1px solid var(--rule); border-radius: 8px; padding: 24px 28px; font-size: 13.5px; margin-top: 16px; }
+  .decision-tree .node { margin-bottom: 16px; }
+  .decision-tree .question { font-weight: 600; color: var(--ink); margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px; }
+  .decision-tree .question::before { content: '◆'; font-size: 8px; color: var(--ink-ghost); flex-shrink: 0; margin-top: 4px; }
+  .decision-tree .answers { margin-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+  .decision-tree .answer { color: var(--ink-mid); font-size: 13px; display: flex; gap: 8px; align-items: flex-start; }
+  .answer-key { font-size: 10px; font-weight: 700; color: var(--ink-ghost); background: white; border: 1px solid var(--rule); border-radius: 2px; padding: 1px 6px; flex-shrink: 0; margin-top: 2px; }
+
+  .backtrans { background: #f5f0e8; border: 1px solid #d4c9a8; border-radius: 6px; padding: 20px 24px; margin-top: 20px; }
+  .backtrans-label { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #7a6530; margin-bottom: 10px; }
+  .backtrans p { font-size: 13.5px; color: #5a4e30; line-height: 1.75; margin-bottom: 8px; }
+  .backtrans p:last-child { margin-bottom: 0; }
+
+  .phases { display: flex; flex-direction: column; gap: 0; margin-top: 16px; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .phase { display: flex; gap: 0; border-bottom: 1px solid var(--rule); }
+  .phase:last-child { border-bottom: none; }
+  .phase-num { width: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--ink-ghost); background: var(--bg-warm); border-right: 1px solid var(--rule); padding: 20px; }
+  .phase-content { padding: 18px 22px; flex: 1; }
+  .phase-label { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 6px; }
+  .phase-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .phase-desc { font-size: 13px; line-height: 1.7; color: var(--ink-mid); }
+
+  .eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .eval-card { background: white; border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .eval-card-label { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 8px; }
+  .eval-card-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .eval-card-desc { font-size: 12.5px; line-height: 1.7; color: var(--ink-mid); }
+  .eval-threshold { margin-top: 8px; font-size: 11.5px; color: var(--green); font-weight: 600; background: var(--green-soft); padding: 3px 8px; border-radius: 3px; display: inline-block; }
+  .eval-card.span-2 { grid-column: 1 / -1; }
+
+  .priority-stack { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 16px 0; }
+  .priority-item { background: white; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .priority-arrow { color: var(--ink-ghost); font-size: 14px; }
+
+  hr { border: none; border-top: 1px solid var(--rule); margin: 48px 0; }
+  .footer { border-top: 1px solid var(--rule); padding-top: 28px; margin-top: 72px; display: flex; justify-content: space-between; align-items: flex-start; font-size: 11px; color: var(--ink-ghost); line-height: 1.6; }
+  .footer strong { color: var(--ink-soft); font-weight: 500; }
+  .v4 { display: inline-block; font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px; border-radius: 2px; background: var(--purple-soft); color: var(--purple); margin-left: 6px; vertical-align: middle; }
+
+  @media (max-width: 600px) { .page { padding: 40px 20px 80px; } .cover-title { font-size: 26px; } .eval-grid { grid-template-columns: 1fr; } }
+  @media print { body { background: white; } .page { padding: 40px; } }
+
+@media print { body::before { content: "© 2026 NarraTect Advisory — Proprietary"; position: fixed; top: 0; left: 0; right: 0; padding: 8px 16px; background: #fff; color: #333; font-size: 10px; z-index: 99999; border-bottom: 1px solid #ddd; } body::after { content: '© NarraTect Advisory · PROPRIETARY METHODOLOGY'; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 42px; font-weight: 700; color: rgba(0,0,0,0.06); letter-spacing: 0.04em; pointer-events: none; z-index: 99998; white-space: nowrap; } @page { margin: 22mm 16mm 18mm; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══════════ COVER ══════════ -->
+<div class="cover">
+  <div class="cover-eyebrow">語言品質管理 · 方法學文件</div>
+  <h1 class="cover-title">繁體中文在地化方法學</h1>
+  <p class="cover-subtitle">從翻譯物到目的語原創的系統性路徑——雙向完整版</p>
+  <div class="cover-meta">
+    <span><strong>版本</strong>v4.0 · 經四階段驗證</span>
+    <span><strong>理論基礎</strong>Baker 語料庫翻譯學 · Coseriu 三層論 · Sperber &amp; Wilson 關聯理論 · Halliday &amp; Hasan 銜接理論 · Li &amp; Thompson 語言類型學 · Nida 動態對等 · Venuti 歸化/異化</span>
+    <span><strong>適用文體</strong>品牌文案 · 商業提案 · UI 微文案 · 內部通訊 · 行銷文案 · 技術文件 · 訓練教材 · 年度報告</span>
+  </div>
+</div>
+
+<!-- ══════════ CHANGELOG ══════════ -->
+<div class="changelog">
+  <div class="changelog-label">v4.0 變更紀錄（自 v3.1）· 經邏輯驗證 + 十文體試行 + 六機構背書</div>
+  <p><strong>U7</strong> 壹：Nida–Venuti 翻譯策略立場宣告 + 多語體基準模板 A–D（U5）</p>
+  <p><strong>U7</strong> 壹之二（新增）：意合/形合結構性差異總綱，統一六條規則的共同根源</p>
+  <p><strong>U1</strong> 貳：新增類型七「過度顯化」（Over-Explicitation）</p>
+  <p><strong>U1</strong> 參：新增 A3「四字格的語用功能」</p>
+  <p><strong>U3</strong> 柒：評估維度優先序（衝突裁決規則）</p>
+  <p><strong>U4</strong> 柒：元評估機制（Meta-Evaluation Protocol）</p>
+  <p><strong>U2</strong> 玖：TC→EN 缺陷診斷框架 R1–R4</p>
+  <p><strong>U6</strong> 玖 E4：EN 語域參數三級（Formal / Standard / Casual）</p>
+  <p><strong>捌</strong>：實施路徑更新為雙向流程</p>
+</div>
+
+<!-- ══════════ CORE THESIS ══════════ -->
+<div class="thesis">
+  <div class="thesis-label">核心命題</div>
+  <p>翻譯品質問題的根源不在翻譯行為本身，在語言架構。只要繁體中文永遠是英文的衍生物，<em>translationese</em>（譯文腔）就是系統性結果，不是個別錯誤。真正的解法是讓繁體中文獲得語言主權——在內容生命週期的起點，而非終點，介入品質控制。同理，當 TC 成為主源語言後，EN 的衍生品質同樣需要系統性的管理方法。</p>
+</div>
+
+<!-- ══════════ 壹 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">壹</span>
+    <h2 class="section-title">規範性立場宣告 <em>Normative Stance Declaration</em></h2>
+  </div>
+
+  <p>在任何介入之前，必須先宣告這份方法學所選擇的語言規範。語言學家 Eugeniu Coseriu 的三層區分：<strong>語言系統（sistema）</strong>是客觀語言能力；<strong>規範（norma）</strong>是特定社群的慣用選擇；<strong>實際使用（habla）</strong>是個人當下的言語行為。本方法學介入的是 <em>norma</em> 層——這是規範性選擇，不是客觀標準。</p>
+
+  <p>台灣繁體中文是複數體：日治時期的漢文傳統、國府遷台帶來的北方書面語、閩南語底層對口語化表達的影響（「很可以」「有感」「接地氣」等語感根源）、1990年代後大量引進的英文商業詞彙，以及當代網路書寫語感。不同情境需要不同規範。</p>
+
+  <!-- Nida-Venuti Stance — U7 -->
+  <div class="prereq" style="margin-top: 20px;">
+    <div class="prereq-label">翻譯策略立場 <span class="v4">v4.0</span></div>
+    <p><strong>Nida–Venuti 取捨宣告：</strong>Nida 的「動態對等」主張讀者反應優先（歸化），Venuti 的「異化翻譯」則主張保留源語言的異質性。兩者存在理論張力。本方法學的立場取捨如下：</p>
+    <p><strong>商業溝通語境（提案、UI、通訊、行銷）</strong>→ 採 Nida 路線：讀者體驗優先，歸化策略，目標是「讀者不覺得這是翻譯」。</p>
+    <p><strong>文化隱喻與品牌獨特性語境</strong>→ 保留 Venuti 式的可見異質：源語言的文化標記（白沙屯、媽祖、春聯、紅包）不做意譯，保留其文化辨識功能。</p>
+    <p style="font-size: 13px; color: #7a5e2a;">此取捨貫穿所有介入。當兩策略衝突時（例：品牌文案中出現文化隱喻），以「核心溝通目的」為裁決標準——若隱喻是品牌差異化的關鍵，保留異質；若隱喻是修辭裝飾，歸化處理。</p>
+  </div>
+
+  <!-- Multi-register Templates — U5 -->
+  <div class="prereq">
+    <div class="prereq-label">多語體基準模板 <span class="v4">v4.0</span></div>
+    <p><strong>模板 A · 高階提案語體</strong>（預設）：句子簡潔有重量、動詞主導、四字格可用。參照：誠品書店、台灣設計研究院、《數位時代》、叡揚資訊。</p>
+    <p><strong>模板 B · UI/UX 微文案語體</strong>：極簡、動作導向、≤15字/句。參照：LINE、PChome、Apple TC 介面。</p>
+    <p><strong>模板 C · 內部通訊語體</strong>：直接但有禮、兼顧效率與溫度。參照：台積電內部通報格式。</p>
+    <p><strong>模板 D · 行銷文案語體</strong>：口語化、節奏感強、四字格密度高。參照：全聯行銷文案、誠品季刊。</p>
+    <p style="font-size: 13px; color: #7a5e2a;"><strong>適用範圍聲明：</strong>法律文體、學術文體有獨立的語言規範體系，不在本方法學介入範圍內。每種模板各有獨立的錨定樣本集。</p>
+  </div>
+
+  <!-- Anchor Samples -->
+  <div class="anchor-block">
+    <div class="anchor-block-label">錨定樣本機制</div>
+    <p>語體基準要被多人一致執行，需要一組<strong>可比對的錨定樣本（anchor samples）</strong>。每個模板各準備 10 段正例（標註「為什麼好」）+ 10 段反例（標註「偏離在哪裡、屬哪類缺陷」），涵蓋五種以上句型（說明句、行動呼籲、數據論述、過渡句、隱喻句）。</p>
+    <p><strong>使用時機：</strong>新成員加入、盲測前校準、語體基準切換時，必須先走錨定樣本校準。存為 <code style="font-family: var(--mono); font-size: 11px; background: #d8e4f0; padding: 1px 5px; border-radius: 2px;">references/anchor-samples/</code>（每個模板一個子資料夾）。</p>
+  </div>
+</div>
+
+<!-- ══════════ 壹之二（NEW） ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">壹之二</span>
+    <h2 class="section-title">中英文結構性差異總綱 <em>意合與形合</em> <span class="v4">v4.0</span></h2>
+  </div>
+
+  <p>中英文最根本的結構差異，是王力先生所說的<strong>「意合」（parataxis）與「形合」（hypotaxis）</strong>之分。中文靠語序、語義重複、省略推進邏輯；英文靠語法標記（連接詞、關係子句、介系詞片語）顯性建構邏輯。這個差異不只是「句間銜接」的問題——它滲透到從詞組、子句到段落的每一個層級。</p>
+
+  <p><strong>這是以下六條規則的共同根源。</strong>看到一個根源比記住六條表象更有效：</p>
+
+  <div class="theory-note">
+    <strong>EN→TC 方向（形合→意合）：</strong>類型二（句法移植）——英文的形合句式直接搬入，中文讀起來「拗口」。類型四（名詞化過重）——英文的名詞堆疊是形合語言的書面特徵，中文不是。類型六（語篇銜接斷裂）——英文的顯性銜接詞搬入中文造成冗餘。<br><br>
+    <strong>TC→EN 方向（意合→形合）：</strong>R1（動詞過密）——中文的動詞鏈是意合語言的自然表達，英文需要名詞化提升。R2（主語缺失）——中文的主題鏈在意合語言中合法，英文的形合結構要求每個子句有明確主語。R3（銜接詞不足）——中文靠省略傳遞的邏輯關係，英文需要顯性連接詞補充。<br><br>
+    <strong>認知框架：</strong>介入任何翻譯問題前，先判斷它是「形合→意合」方向的干擾（移除多餘的形合標記），還是「意合→形合」方向的缺失（補充必要的形合標記）。方向判斷是所有介入的起點。
+  </div>
+</div>
+
+<!-- ══════════ 貳 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">貳</span>
+    <h2 class="section-title">EN→TC 問題診斷框架 <em>七類缺陷</em></h2>
+  </div>
+
+  <p>以下七類缺陷對應 Baker（1993）的 translationese 分類框架並延伸 Halliday &amp; Hasan 語篇銜接理論。介入前必須先辨識問題類型——<strong>每類缺陷的解法不同，混用工具是資源錯配的主因。</strong></p>
+
+  <div class="defect-grid">
+
+    <div class="defect type-1">
+      <div class="defect-header"><span class="defect-tag">類型一</span><span class="defect-name">字形污染（SC Leakage）</span><span class="defect-auto">可自動化</span></div>
+      <div class="defect-body">簡體字形或大陸慣用詞滲入TC。以術語詞彙表處理，不需人的語言判斷。</div>
+      <div class="example"><div class="label">案例</div><div class="bad">✗ 優化、反馈、获取</div><div class="good">✓ 最佳化、回饋、取得</div></div>
+    </div>
+
+    <div class="defect type-2">
+      <div class="defect-header"><span class="defect-tag">類型二</span><span class="defect-name">句法移植（Calque）</span><span class="defect-auto">需人工判斷</span></div>
+      <div class="defect-body">英文「結論在後」的形合資訊結構直接移植，與中文「結論在前」的意合閱讀期望相悖。<strong>根源：形合→意合干擾（壹之二）。</strong></div>
+      <div class="example"><div class="label">案例</div><div class="bad">✗ 回顧歷史以預測未來的美學與功能需求，確保文化與時代的相關性。</div><div class="good">✓ 掌握文化時序脈絡，以歷史為錨點預判美學走向與功能需求。</div></div>
+    </div>
+
+    <div class="defect type-3">
+      <div class="defect-header"><span class="defect-tag">類型三</span><span class="defect-name">隱喻打平（Metaphor Collapse）</span><span class="defect-auto">需雙語文案能力 + 回譯驗證</span></div>
+      <div class="defect-body">原文隱喻被字面翻譯，喪失修辭力道。需在TC中重建功能對等的隱喻，完成後執行回譯驗證（方法 H）。</div>
+      <div class="example"><div class="label">案例</div><div class="bad">✗ 藝術原則是連接的組織。</div><div class="good">✓ 藝術原則是串連各學科的黏著劑。</div></div>
+    </div>
+
+    <div class="defect type-4">
+      <div class="defect-header"><span class="defect-tag">類型四</span><span class="defect-name">名詞化過重（Nominalization Transfer）</span><span class="defect-auto">需重寫</span></div>
+      <div class="defect-body">英文的名詞堆疊搬入中文，動詞稀薄、句子沉重。<strong>根源：形合→意合干擾。注意：此規則在 TC→EN 方向反轉為 E1 名詞化提升。</strong></div>
+      <div class="example"><div class="label">案例</div><div class="bad">✗ 將真實行為數據注入每個下游學科。</div><div class="good">✓ 讓每個接棒的專業都用到真實的使用者行為數據。</div></div>
+    </div>
+
+    <div class="defect type-5">
+      <div class="defect-header"><span class="defect-tag">類型五</span><span class="defect-name">語體不一致（Register Inconsistency）</span><span class="defect-auto">需重新定義基準</span></div>
+      <div class="defect-body">同一介面混用不同語體。解法：先確認壹的語體基準模板，以錨定樣本校準後統一重寫。</div>
+    </div>
+
+    <div class="defect type-6">
+      <div class="defect-header"><span class="defect-tag">類型六</span><span class="defect-name">語篇銜接斷裂（Cohesion Disruption）</span><span class="defect-auto">需段落級重組</span></div>
+      <div class="defect-body">每句通順但連起來不流暢。英文銜接手段（代名詞、連接詞）搬入中文破壞語篇節奏。<strong>根源：形合→意合干擾。</strong>解法單位是段落，不是句子。</div>
+      <div class="example"><div class="label">案例</div><div class="bad">✗ 這個框架整合了六種方法。它們各自針對不同的問題類型。然而，它們之間存在互補關係。因此，選擇合適的組合至關重要。</div><div class="good">✓ 這個框架整合了六種方法，各自對應不同的問題類型，彼此互補。選對組合，才能有效介入。</div></div>
+    </div>
+
+    <!-- Type 7 — U1 NEW -->
+    <div class="defect type-7">
+      <div class="defect-header"><span class="defect-tag">類型七</span><span class="defect-name">過度顯化（Over-Explicitation）</span><span class="defect-auto">需對照原文刪減 <span class="v4">v4.0</span></span></div>
+      <div class="defect-body">Baker 的語料庫翻譯學指出：譯文系統性地比原文更「明確」——譯者自行添加原文沒有的連接詞、解釋性插入語、語義重複。結果是中文變得「囉嗦」，資訊密度下降。這與類型六不同：類型六是搬入了錯誤的銜接手段，類型七是添加了原文根本沒有的冗餘。</div>
+      <div class="example"><div class="label">案例</div><div class="bad">✗ 這個方法學的目的是為了要幫助翻譯者能夠在進行翻譯工作的時候，可以有效地提升翻譯品質。（原文：This methodology helps translators improve quality.）</div><div class="good">✓ 這套方法學幫助譯者提升品質。</div><div class="note">解法：以原文的資訊密度為上限，刪除所有不改變語義的添加。「是為了要」「能夠」「在進行…的時候」「可以有效地」全是過度顯化。</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ 參 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">參</span>
+    <h2 class="section-title">語用層介入原則 <em>Pragmatic Equivalence via Relevance Theory</em></h2>
+  </div>
+
+  <p>詞彙對等和句法對等都不夠——目標是<strong>語用對等</strong>：在目的語文化語境中產生與源語言相同的溝通效果。以 Sperber &amp; Wilson 關聯理論為骨架：人類溝通遵循「最佳關聯」——讀者期望以最小處理努力獲得最大認知效果。</p>
+
+  <div class="framework-label">範疇 A · 認知效果校準</div>
+  <div class="principles">
+    <div class="principle"><div class="principle-letter">A1</div><div class="principle-body"><div class="principle-name">段落收尾的認知閉合功能</div><div class="principle-desc">英文名詞片語收尾有 closure 效果；中文需動詞句或判斷句收尾。「理解與製造之間的橋梁」→「讓理解真正轉化為行動的那道關鍵」。</div></div></div>
+    <div class="principle"><div class="principle-letter">A2</div><div class="principle-body"><div class="principle-name">語氣強度重新校準</div><div class="principle-desc">英文 must 在商業文案中是強調，中文「必須」有時讀來像命令。根據語用語境校準，不逐字對應。</div></div></div>
+    <div class="principle"><div class="principle-letter">A3</div><div class="principle-body"><div class="principle-name">四字格的語用功能 <span class="v4">v4.0</span></div><div class="principle-desc">四字格是中文獨有的修辭資源，提供節奏感、權威感和壓縮力。<strong>應主動使用：</strong>段落收尾、重點強調（「化繁為簡」「一目了然」）。<strong>可選使用：</strong>過渡描述。<strong>應避免：</strong>技術精確語境（四字格的語義壓縮會犧牲精確度）、硬套不當成語。模板 D（行銷文案）四字格密度最高；模板 B（UI）密度最低。</div></div></div>
+  </div>
+
+  <div class="framework-label">範疇 B · 概念可及性差異</div>
+  <div class="principles">
+    <div class="principle"><div class="principle-letter">B1</div><div class="principle-body"><div class="principle-name">術語的概念可及性因語言而異</div><div class="principle-desc">英文 identity 在品牌語境直通「辨識特徵」；中文「身份」第一可及路徑是「社會地位」。TW 固定詞「品牌識別」直接提供正確概念路徑。術語選擇標準是概念可及效率，非語義對應。</div></div></div>
+  </div>
+
+  <div class="framework-label">範疇 C · 語境假設差異</div>
+  <div class="principles">
+    <div class="principle"><div class="principle-letter">C1</div><div class="principle-body"><div class="principle-name">語境假設決定修辭策略的有效性</div><div class="principle-desc">英文商業文案用抽象分類句；TW 讀者需要具體情境補充語境假設。「Catches tooling errors digitally」→「在模型開啟之前就攔截掉造價數十萬的模具錯誤」。前者給資訊，後者給判斷。</div></div></div>
+  </div>
+
+  <div class="theory-note"><strong>延伸性：</strong>三範疇構成可擴充的歸類框架。新案例歸入 A（認知效果偏移）、B（概念可及差異）或 C（語境假設不同），再決定介入手段。</div>
+</div>
+
+<!-- ══════════ 肆 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">肆</span>
+    <h2 class="section-title">術語詞彙表與語域決策矩陣 <em>先決條件</em></h2>
+  </div>
+  <div class="lexicon-note"><strong>詞彙表是所有其他方法的品質下限。</strong>沒有詞彙表，品質不可重現。詞彙表是跨專案、跨人員、跨時間點的共用知識資產。</div>
+  <table class="lexicon-table">
+    <thead><tr><th>錯誤用詞</th><th>正確 TW 用詞</th><th>說明</th><th>類別</th></tr></thead>
+    <tbody>
+      <tr><td>優化</td><td>最佳化</td><td>TW 固定用法</td><td>字形污染</td></tr>
+      <tr><td>反馈 / 反饋</td><td>回饋</td><td>TW 設計業標準</td><td>字形污染</td></tr>
+      <tr><td>广播 / 廣播</td><td>傳播</td><td>行銷語境用「傳播」</td><td>語域錯誤</td></tr>
+      <tr><td>可及性</td><td>無障礙設計</td><td>TW 固定詞</td><td>術語不準確</td></tr>
+      <tr><td>品牌身份</td><td>品牌識別</td><td>TW 業界標準</td><td>概念可及性錯誤</td></tr>
+      <tr><td>下游學科</td><td>後續專業領域</td><td>直譯，TW 不用</td><td>句法移植</td></tr>
+      <tr><td>連接的組織</td><td>黏著劑（重建）</td><td>connective tissue 隱喻</td><td>隱喻打平</td></tr>
+      <tr><td>迭代</td><td>※ 見語域矩陣</td><td>語域依賴</td><td>語域評估</td></tr>
+    </tbody>
+  </table>
+
+  <div class="framework-label">語域決策矩陣</div>
+  <table class="matrix-table">
+    <thead><tr><th>受眾 ＼ 文體</th><th>高階提案</th><th>操作手冊</th><th>技術文件</th><th>行銷文案</th></tr></thead>
+    <tbody>
+      <tr><td>迭代</td><td><span class="cell-alt">→ 持續修正</span></td><td><span class="cell-ok">✓ 可用</span></td><td><span class="cell-ok">✓ 可用</span></td><td><span class="cell-alt">→ 反覆精煉</span></td></tr>
+      <tr><td>框架</td><td><span class="cell-ok">✓ 可用</span></td><td><span class="cell-alt">→ 架構</span></td><td><span class="cell-ok">✓ 可用</span></td><td><span class="cell-alt">→ 方法</span></td></tr>
+      <tr><td>賦能</td><td><span class="cell-no">✗ 避用</span></td><td><span class="cell-no">✗ 避用</span></td><td><span class="cell-no">✗ 避用</span></td><td><span class="cell-no">✗ 避用</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════ 伍 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">伍</span>
+    <h2 class="section-title">工具組合與定位 <em>九種方法</em></h2>
+  </div>
+  <p><strong>可機械化的問題用規則解決，需要判斷的問題用人或 AI 解決。</strong></p>
+  <table class="method-table">
+    <thead><tr><th>方法</th><th>定位</th><th>適用</th><th>自動化</th></tr></thead>
+    <tbody>
+      <tr><td>F. 術語詞彙表</td><td>確定性規則（先決條件）</td><td>所有情境</td><td><span class="badge badge-high">高</span></td></tr>
+      <tr><td>D. TC主源語言</td><td>根本架構解法</td><td>新內容</td><td><span class="badge badge-high">高</span></td></tr>
+      <tr><td>E. Locale JSON 外部化</td><td>可維護性</td><td>持續更新</td><td><span class="badge badge-mid">中</span></td></tr>
+      <tr><td>A. AI 重寫 TC</td><td>快速修復</td><td>有人審閱</td><td><span class="badge badge-mid">中</span></td></tr>
+      <tr><td>G. 行內編輯</td><td>人在迴路</td><td>有業界用戶</td><td><span class="badge badge-mid">中</span></td></tr>
+      <tr><td>B. API 即時校正</td><td>動態品質保障</td><td>頻繁更新、無審閱者</td><td><span class="badge badge-high">高</span></td></tr>
+      <tr><td>C. 人工審閱</td><td>最高精準度</td><td>時間充裕</td><td><span class="badge badge-low">低</span></td></tr>
+      <tr><td>H. 回譯驗證</td><td>語義偏移守門</td><td>隱喻重建、大幅重組</td><td><span class="badge badge-mid">中</span></td></tr>
+      <tr><td>I. 元評估 <span class="v4">v4.0</span></td><td>評估工具本身的校準</td><td>年度 / 基準切換時</td><td><span class="badge badge-low">低</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════ 陸 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">陸</span>
+    <h2 class="section-title">決策邏輯 <em>EN→TC 方向</em></h2>
+  </div>
+  <div class="decision-tree">
+    <div class="node"><div class="question">術語詞彙表已建立？</div><div class="answers"><div class="answer"><span class="answer-key">否</span>停止，先建立（方法 F）。</div><div class="answer"><span class="answer-key">是</span>繼續。</div></div></div>
+    <div class="node"><div class="question">語體基準已選定？錨定樣本已校準？</div><div class="answers"><div class="answer"><span class="answer-key">否</span>先完成壹（選模板 A–D + 校準錨定樣本）。</div><div class="answer"><span class="answer-key">是</span>繼續。</div></div></div>
+    <div class="node"><div class="question">問題類型？</div><div class="answers">
+      <div class="answer"><span class="answer-key">一</span>字形污染 → 詞彙表自動替換。</div>
+      <div class="answer"><span class="answer-key">二、四</span>句法/名詞化 → 方法 A + C。大幅重組觸發方法 H。</div>
+      <div class="answer"><span class="answer-key">三</span>隱喻打平 → 雙語文案人員重建 + <strong>必須方法 H</strong>。</div>
+      <div class="answer"><span class="answer-key">五</span>語體不一致 → 以錨定樣本重新校準，方法 A 統一重寫。</div>
+      <div class="answer"><span class="answer-key">六</span>語篇銜接斷裂 → 以段落為單位重組，人審確認。</div>
+      <div class="answer"><span class="answer-key">七</span>過度顯化 → 對照原文刪減冗餘，以原文資訊密度為上限。<span class="v4">v4.0</span></div>
+    </div></div>
+    <div class="node"><div class="question">遇到「語域評估」標籤？</div><div class="answers"><div class="answer"><span class="answer-key">是</span>查語域決策矩陣（肆）。</div><div class="answer"><span class="answer-key">否</span>繼續。</div></div></div>
+    <div class="node"><div class="question">評估維度衝突時？</div><div class="answers"><div class="answer"><span class="answer-key">依優先序裁決</span>見柒（評估維度優先序）。<span class="v4">v4.0</span></div></div></div>
+  </div>
+
+  <div class="backtrans">
+    <div class="backtrans-label">回譯驗證協定（方法 H）</div>
+    <p><strong>觸發：</strong>類型三完成後 + 類型二/四超過 50% 句子改動後。</p>
+    <p><strong>方式：</strong>第二位譯者（或 AI）將 TC 回譯 EN，比對核心命題守恆。</p>
+    <p><strong>容許偏移：</strong>修辭手段可偏移；資訊內容（事實、因果、數量）不可。</p>
+  </div>
+</div>
+
+<!-- ══════════ 柒 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">柒</span>
+    <h2 class="section-title">評估機制 <em>閉環 + 優先序 + 元評估</em></h2>
+  </div>
+
+  <!-- Priority Order — U3 -->
+  <div class="prereq">
+    <div class="prereq-label">評估維度優先序（衝突裁決規則） <span class="v4">v4.0</span></div>
+    <p style="font-size: 13px;">當維度之間產生衝突時（例：術語穩定性要求同詞，語篇銜接需要同義詞避免重複），依以下優先序裁決：</p>
+  </div>
+  <div class="priority-stack">
+    <span class="priority-item">03 術語穩定性</span><span class="priority-arrow">＞</span>
+    <span class="priority-item">04 語用等效</span><span class="priority-arrow">＞</span>
+    <span class="priority-item">01 自然度</span><span class="priority-arrow">＞</span>
+    <span class="priority-item">05 語篇銜接</span><span class="priority-arrow">＞</span>
+    <span class="priority-item">02 語體一致性</span>
+  </div>
+  <p style="font-size: 13px; color: var(--ink-soft);">理由：術語錯誤是事實錯誤（零容忍）→ 語用偏移改變溝通效果 → 自然度影響閱讀體驗 → 銜接和語體有彈性空間。</p>
+
+  <div class="eval-grid" style="margin-top: 24px;">
+    <div class="eval-card"><div class="eval-card-label">維度 01</div><div class="eval-card-title">自然度盲測</div><div class="eval-card-desc">5 位 TC 母語者，不告知翻譯，1–5 分。盲測前必須以錨定樣本校準。</div><div class="eval-threshold">門檻 ≥ 4.0</div></div>
+    <div class="eval-card"><div class="eval-card-label">維度 02</div><div class="eval-card-title">語體一致性</div><div class="eval-card-desc">隨機抽 3 段，判斷是否「像同一人寫的」。</div><div class="eval-threshold">門檻 ≥ 80%</div></div>
+    <div class="eval-card"><div class="eval-card-label">維度 03</div><div class="eval-card-title">術語穩定性</div><div class="eval-card-desc">同一 EN 術語全文始終對應同一 TC 術語。可程式化驗證。</div><div class="eval-threshold">門檻 0 不一致</div></div>
+    <div class="eval-card"><div class="eval-card-label">維度 04</div><div class="eval-card-title">語用等效</div><div class="eval-card-desc">段落收尾、行動呼籲、隱喻三個語用敏感位置，比對核心意圖吻合。</div><div class="eval-threshold">門檻 ≥ 85%</div></div>
+    <div class="eval-card span-2"><div class="eval-card-label">維度 05</div><div class="eval-card-title">語篇銜接流暢度</div><div class="eval-card-desc">以段落為單位閱讀，標記「卡住的地方」。同一位置被 2+ 人標記 → 銜接斷裂，需段落級重組。</div><div class="eval-threshold">門檻 0 重複標記點</div></div>
+  </div>
+
+  <!-- Meta-Evaluation — U4 -->
+  <div class="anchor-block" style="margin-top: 28px;">
+    <div class="anchor-block-label">元評估機制（方法 I） <span class="v4">v4.0</span></div>
+    <p><strong>目的：</strong>評估工具本身是否仍然有效。錨定樣本是否過時？評分者校準是否漂移？</p>
+    <p><strong>頻率：</strong>每年度一次，或語體基準切換時。</p>
+    <p><strong>步驟：</strong>（1）重新校準錨定樣本——剔除過時案例，補充當年典型新案例；（2）評分者輪換——保留 60% 既有、替換 40%；（3）穩定性比對——同一品質等級文本跨年度得分差異 > 0.5 分 → 觸發校準會議。</p>
+    <p>元評估結果登錄為方法學版本歷史附件。</p>
+  </div>
+</div>
+
+<!-- ══════════ 捌 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">捌</span>
+    <h2 class="section-title">實施路徑 <em>三階段 · 雙向</em></h2>
+  </div>
+  <div class="phases">
+    <div class="phase"><div class="phase-num">01</div><div class="phase-content">
+      <div class="phase-label">立即 · 止血</div>
+      <div class="phase-title">詞彙表 + 語體模板選定 + 錨定樣本 + 重寫現有 TC</div>
+      <div class="phase-desc">建立詞彙表 + 語域矩陣。選定語體模板（A–D）並建立對應錨定樣本庫（正例10段、反例10段）。重寫所有 TC 字串（方法 A），以維度 01（含校準會議）、03、05 驗證。</div>
+    </div></div>
+    <div class="phase"><div class="phase-num">02</div><div class="phase-content">
+      <div class="phase-label">重構時 · 可維護性</div>
+      <div class="phase-title">Locale JSON 外部化 + CI 術語掃描 + 回譯驗證流程</div>
+      <div class="phase-desc">字串抽離為 locales/tc.json。CI pipeline 加入維度 03 掃描。隱喻重建和大幅重組建立方法 H 常態流程。</div>
+    </div></div>
+    <div class="phase"><div class="phase-num">03</div><div class="phase-content">
+      <div class="phase-label">長期 · 架構正確性 + 雙向品質 <span class="v4">v4.0</span></div>
+      <div class="phase-title">TC 主源語言 + EN 品質標準啟動 + 元評估閉環</div>
+      <div class="phase-desc">新內容以 TC 撰寫，EN 從 TC 衍生（方法 D）。啟動玖（TC→EN 品質標準）：建立 EN 端錨定樣本、實施 EN 評估 A–D、培養或外包 TC→EN 專業譯者。詞彙表和錨定樣本庫升格為跨專案共用資產。每年執行方法 I（元評估），形成完整閉環學習迴路。</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════ 玖 ══════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">玖</span>
+    <h2 class="section-title">TC→EN 品質標準 <em>反向流程獨立規範</em></h2>
+  </div>
+
+  <p>當方法 D 啟動後，EN 成為從 TC 衍生的譯出語。<strong>TC→EN 的品質問題與 EN→TC 根本不對稱。</strong></p>
+
+  <!-- R1-R4 Defect taxonomy — U2 -->
+  <div class="framework-label">TC→EN 缺陷診斷框架 R1–R4 <span class="v4">v4.0</span></div>
+  <div class="defect-grid">
+    <div class="defect type-4">
+      <div class="defect-header"><span class="defect-tag">R1</span><span class="defect-name">動詞過密（Under-Nominalization）</span><span class="defect-auto">↔ 類型四反轉</span></div>
+      <div class="defect-body">中文動詞鏈直譯為英文，語域偏低，讀起來像口語轉寫。需在流程描述、因果論證等位置將動詞句提升為名詞結構。</div>
+      <div class="example"><div class="bad">✗ We first set up the list, then decide the standard, then rewrite.</div><div class="good">✓ The process begins with lexicon establishment, followed by register calibration, culminating in a comprehensive rewrite.</div></div>
+    </div>
+    <div class="defect type-6">
+      <div class="defect-header"><span class="defect-tag">R2</span><span class="defect-name">主語缺失（Topic-Chain Leakage）</span><span class="defect-auto">意合→形合轉換</span></div>
+      <div class="defect-body">中文主題鏈（topic-prominent）直譯產生懸空主題。需為每個英文子句補充明確語法主語，並以 given-new 排列確保資訊流暢。</div>
+    </div>
+    <div class="defect type-2">
+      <div class="defect-header"><span class="defect-tag">R3</span><span class="defect-name">銜接詞不足（Under-Connection）</span><span class="defect-auto">↔ 類型六反轉</span></div>
+      <div class="defect-body">中文省略的邏輯關係未在英文中補充。不是機械加 however/therefore，而是根據邏輯選精確的銜接詞（見 E3 精確度分級表）。</div>
+    </div>
+    <div class="defect type-5">
+      <div class="defect-header"><span class="defect-tag">R4</span><span class="defect-name">語域偏低（Register Under-Shoot）</span><span class="defect-auto">需語域參數校準</span></div>
+      <div class="defect-body">Anglo-Saxon 詞源比例過高、被動語態不足、句長缺乏變化，導致英文專業感不足。以 E4 語域參數校準。</div>
+    </div>
+  </div>
+
+  <!-- E3 Connective table -->
+  <div class="framework-label">E3 · 銜接詞精確度分級</div>
+  <table class="method-table">
+    <thead><tr><th>邏輯關係</th><th>泛用</th><th>精確（目標）</th><th>過度正式（避用）</th></tr></thead>
+    <tbody>
+      <tr><td>對比</td><td>but, however</td><td>yet, whereas, by contrast</td><td>notwithstanding</td></tr>
+      <tr><td>讓步</td><td>although</td><td>admittedly, granted, even so</td><td>albeit</td></tr>
+      <tr><td>因果</td><td>so, because</td><td>consequently, as a result, this means</td><td>henceforth, thereby</td></tr>
+      <tr><td>遞進</td><td>also, and</td><td>moreover, what's more, equally important</td><td>furthermore, additionally</td></tr>
+    </tbody>
+  </table>
+
+  <!-- E4 Register tiers — U6 -->
+  <div class="framework-label">E4 · EN 語域參數（三級） <span class="v4">v4.0</span></div>
+  <table class="matrix-table">
+    <thead><tr><th>參數</th><th>EN-Formal（年報/正式商業）</th><th>EN-Standard（提案/報告）</th><th>EN-Casual（社群/行銷）</th></tr></thead>
+    <tbody>
+      <tr><td>Latinate 比例</td><td>45–60%</td><td>35–50%</td><td>20–35%</td></tr>
+      <tr><td>被動語態</td><td>25–35%</td><td>15–25%</td><td>≤ 10%</td></tr>
+      <tr><td>句長主區間</td><td>15–25 詞</td><td>10–22 詞</td><td>8–15 詞</td></tr>
+      <tr><td>Hedging 程度</td><td>適中</td><td>低</td><td>極低</td></tr>
+    </tbody>
+  </table>
+
+  <!-- EN Evaluation -->
+  <div class="framework-label">TC→EN 評估維度</div>
+  <div class="eval-grid">
+    <div class="eval-card"><div class="eval-card-label">EN-A</div><div class="eval-card-title">名詞化密度</div><div class="eval-card-desc">-tion/-ment/-ness 結尾詞：單句 ≤ 3、全文平均 ≤ 2.0/句。</div><div class="eval-threshold">可程式化</div></div>
+    <div class="eval-card"><div class="eval-card-label">EN-B</div><div class="eval-card-title">銜接詞精確度</div><div class="eval-card-desc">「精確」欄位佔比 ≥ 55%。「過度正式」≤ 5%。</div><div class="eval-threshold">人工/AI 審計</div></div>
+    <div class="eval-card"><div class="eval-card-label">EN-C</div><div class="eval-card-title">Latinate 比例</div><div class="eval-card-desc">依語域級別，抽樣 3 段 100 詞，統計詞源分布。</div><div class="eval-threshold">在目標區間內</div></div>
+    <div class="eval-card"><div class="eval-card-label">EN-D</div><div class="eval-card-title">句長節奏</div><div class="eval-card-desc">0 個三句連續同長度區間。段首段末短於段落平均。</div><div class="eval-threshold">可程式化</div></div>
+  </div>
+
+  <!-- EN Priority -->
+  <p style="margin-top: 16px; font-size: 13px;"><strong>EN 端優先序：</strong></p>
+  <div class="priority-stack">
+    <span class="priority-item">EN-A 名詞化密度</span><span class="priority-arrow">＞</span>
+    <span class="priority-item">EN-B 銜接詞精確度</span><span class="priority-arrow">＞</span>
+    <span class="priority-item">EN-C Latinate 比例</span><span class="priority-arrow">＞</span>
+    <span class="priority-item">EN-D 句長節奏</span>
+  </div>
+
+  <!-- Direction markers -->
+  <div class="prereq" style="margin-top: 24px;">
+    <div class="prereq-label">翻譯方向標記總表</div>
+    <p style="font-size: 13px; line-height: 1.8;">
+      <strong>EN→TC 專用：</strong>類型一至七 · 參全節（A/B/C）· 方法 A–G<br>
+      <strong>TC→EN 專用：</strong>R1–R4 · E1–E4 · EN 評估 A–D<br>
+      <strong>雙向適用：</strong>壹（規範立場＋錨定樣本）· 壹之二（意合/形合）· 肆（詞彙表）· 方法 F/H/I · 柒（評估框架）· 捌（實施路徑）<br>
+      <strong>反轉關係：</strong>類型四 ↔ R1（名詞化）· 類型六 ↔ R3（銜接詞）
+    </p>
+  </div>
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<div class="footer">
+  <div>
+    <strong>繁體中文在地化方法學 v4.0</strong><br>
+    理論基礎：Baker (1993) · Coseriu 三層論 · Nida (1964) 動態對等 · Venuti 歸化/異化 · Sperber &amp; Wilson (1986/1995) 關聯理論<br>
+    · Halliday &amp; Hasan (1976) 銜接理論 · Li &amp; Thompson (1976) 主題/主語優先類型學 · Clark (1996) 共同基礎<br>
+    驗證：邏輯論述驗證 · 十文體試行校對 · 六機構學術暨專業觀點審視
+  </div>
+  <div style="text-align: right;">
+    經四階段驗證<br>
+    2026年4月
+  </div>
+</div>
+
+</div>
+
+<script>
+document.addEventListener('contextmenu', function(e) { /* allow for reference */ });
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'u') { e.preventDefault(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); }
+});
+console.log('%c© 2026 NarraTect Advisory — Proprietary Methodology', 'font-size:12px;color:#8a6c2a;');
+</script>
+</body>
+</html>
