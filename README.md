@@ -2,7 +2,7 @@
 
 18 組提示詞，將 v4.0 方法學編碼為可執行提示詞。
 
-**Live site:** https://tc-localization-prompts.vercel.app
+**Live site:** https://translation-prompt-suite.vercel.app
 
 ## 三層結構
 

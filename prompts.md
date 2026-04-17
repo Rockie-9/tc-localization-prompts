@@ -1,6 +1,6 @@
 # 繁體中文在地化方法學 v4.0 · 提示詞套件
 # P1–P8 語言品質層 · 涵蓋 EN→TC / TC→EN / 雙向 / 審閱 / 驗證
-# 品牌聲音層（B1–B5）與擴充套件（A 系列）見網站：tc-localization-prompts.vercel.app
+# 品牌聲音層（B1–B5）與擴充套件（A 系列）見網站：translation-prompt-suite.vercel.app
 
 ---
 
